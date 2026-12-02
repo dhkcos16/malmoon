@@ -1,0 +1,154 @@
+import { useMemo, useState } from 'react';
+import { categories, getScenario, phobiaTest, searchScenarios } from '../lib/data';
+import { navigate } from '../lib/router';
+import { useBookmarks, useRecent, useTestResult } from '../lib/useStore';
+import type { ScenarioScript } from '../types';
+
+function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
+  return (
+    <li>
+      <button type="button" className="row" onClick={() => navigate(`/s/${s.id}`)}>
+        <span className="row__emoji" aria-hidden>
+          {s.emoji}
+        </span>
+        <span className="row__body">
+          <span className="row__title">
+            {s.title}
+            {saved && (
+              <span className="row__saved" aria-label="저장한 대본">
+                ★
+              </span>
+            )}
+          </span>
+          <span className="row__sub">{s.situation}</span>
+        </span>
+        <span className="row__chevron" aria-hidden>
+          ›
+        </span>
+      </button>
+    </li>
+  );
+}
+
+export function HomePage() {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
+  const { bookmarks } = useBookmarks();
+  const { recent } = useRecent();
+  const [testResult] = useTestResult();
+
+  const list = useMemo(() => searchScenarios(query, category), [query, category]);
+  const showShortcuts = !query && !category;
+  const savedList = bookmarks.map(getScenario).filter((s): s is ScenarioScript => !!s);
+  const recentList = recent
+    .filter((id) => !bookmarks.includes(id))
+    .map(getScenario)
+    .filter((s): s is ScenarioScript => !!s)
+    .slice(0, 3);
+  const myType = testResult ? phobiaTest.types[testResult] : null;
+
+  return (
+    <main className="page">
+      <header className="hero">
+        <h1 className="hero__title">어떤 전화를 해야 하나요?</h1>
+        <p className="hero__sub">상황을 고르면 3줄 대본과 문자 대안을 바로 드려요.</p>
+      </header>
+
+      <div className="search">
+        <span className="search__icon" aria-hidden>
+          🔍
+        </span>
+        <input
+          className="search__input"
+          type="search"
+          inputMode="search"
+          placeholder="예약, 환불, 집주인…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="대본 검색"
+        />
+      </div>
+
+      <div className="chips" role="tablist" aria-label="상황 카테고리">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={category === null}
+          className={`chip ${category === null ? 'chip--on' : ''}`}
+          onClick={() => setCategory(null)}
+        >
+          전체
+        </button>
+        {categories.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="tab"
+            aria-selected={category === c.id}
+            className={`chip ${category === c.id ? 'chip--on' : ''}`}
+            onClick={() => setCategory(category === c.id ? null : c.id)}
+          >
+            <span aria-hidden>{c.emoji}</span> {c.label}
+          </button>
+        ))}
+      </div>
+
+      {showShortcuts && (
+        <button
+          type="button"
+          className="test-card"
+          onClick={() => navigate(myType ? `/result/${myType.id}` : '/test')}
+        >
+          <span className="test-card__emoji" aria-hidden>
+            {myType ? myType.emoji : '⚡'}
+          </span>
+          <span className="test-card__body">
+            <span className="test-card__title">{myType ? `내 유형: ${myType.name}` : '내 통화 전투력 알아보기'}</span>
+            <span className="test-card__sub">{myType ? '결과 카드 다시 보기' : '5문항 · 1분이면 끝나요'}</span>
+          </span>
+          <span className="row__chevron" aria-hidden>
+            ›
+          </span>
+        </button>
+      )}
+
+      {showShortcuts && savedList.length > 0 && (
+        <section className="section">
+          <h2 className="section__title">저장한 대본</h2>
+          <ul className="list">
+            {savedList.map((s) => (
+              <ScenarioRow key={s.id} s={s} saved />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {showShortcuts && recentList.length > 0 && (
+        <section className="section">
+          <h2 className="section__title">최근 본 대본</h2>
+          <ul className="list">
+            {recentList.map((s) => (
+              <ScenarioRow key={s.id} s={s} saved={false} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="section">
+        <h2 className="section__title">
+          {category ? categories.find((c) => c.id === category)?.label : '모든 상황'}
+          <span className="section__count">{list.length}</span>
+        </h2>
+        {list.length === 0 ? (
+          <p className="empty">찾는 상황이 없어요. 다른 단어로 검색해 보세요.</p>
+        ) : (
+          <ul className="list">
+            {list.map((s) => (
+              <ScenarioRow key={s.id} s={s} saved={bookmarks.includes(s.id)} />
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}
