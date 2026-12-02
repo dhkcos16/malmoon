@@ -1,0 +1,97 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "모르는 번호로 전화가 오면 나는?",
+      "options": [
+        { "label": "바로 받는다", "type": "pro" },
+        { "label": "숨 한 번 고르고 받는다", "type": "warmup" },
+        { "label": "일단 두고 문자로 확인한다", "type": "text" },
+        { "label": "받을지 한참 고민한다", "type": "firststep" }
+      ]
+    },
+    {
+      "id": 2,
+      "question": "전화로 예약해야 할 때 나는?",
+      "options": [
+        { "label": "생각나면 바로 건다", "type": "pro" },
+        { "label": "할 말을 정리하고 건다", "type": "warmup" },
+        { "label": "온라인 예약부터 찾아본다", "type": "text" },
+        { "label": "누가 대신 해 주면 좋겠다", "type": "firststep" }
+      ]
+    },
+    {
+      "id": 3,
+      "question": "상대가 예상 못 한 질문을 하면?",
+      "options": [
+        { "label": "그 자리에서 술술 답한다", "type": "pro" },
+        { "label": "잠깐 멈췄다가 답한다", "type": "warmup" },
+        { "label": "확인하고 다시 연락드린다고 한다", "type": "text" },
+        { "label": "머리가 하얘진다", "type": "firststep" }
+      ]
+    },
+    {
+      "id": 4,
+      "question": "문자나 앱으로도 되는 일이라면?",
+      "options": [
+        { "label": "전화가 빠르면 전화한다", "type": "pro" },
+        { "label": "그때그때 편한 걸 고른다", "type": "warmup" },
+        { "label": "무조건 문자나 앱으로 한다", "type": "text" },
+        { "label": "둘 다 자꾸 미루게 된다", "type": "firststep" }
+      ]
+    },
+    {
+      "id": 5,
+      "question": "전화가 싫어서 예약이나 문의를 미룬 적은?",
+      "options": [
+        { "label": "거의 없다", "type": "pro" },
+        { "label": "가끔 있다", "type": "warmup" },
+        { "label": "문자 되는 곳으로 바꾼 적 있다", "type": "text" },
+        { "label": "자주 있다", "type": "firststep" }
+      ]
+    }
+  ],
+  "tieBreak": ["warmup", "text", "firststep", "pro"],
+  "types": {
+    "pro": {
+      "id": "pro",
+      "name": "프로 통화러",
+      "emoji": "🦁",
+      "tagline": "통화 전투력 이미 만렙",
+      "description": "어떤 통화도 자연스럽게 해내는 타입이에요. 처음 겪는 상황에서도 3줄 대본 하나만 챙기면 더 짧고 깔끔하게 끝낼 수 있어요.",
+      "tip": "업무 통화처럼 처음 거는 상대에게 대본을 써 보세요.",
+      "recommendedScenarioId": "client-call",
+      "colors": ["#3182F6", "#1B64DA"]
+    },
+    "warmup": {
+      "id": "warmup",
+      "name": "워밍업 필요형",
+      "emoji": "🔥",
+      "tagline": "예열하면 전투력 급상승",
+      "description": "할 말만 정리되면 통화를 잘 해내는 타입이에요. 걸기 전에 3줄 대본으로 한 번 예열하면 훨씬 가벼워져요.",
+      "tip": "식당 예약처럼 짧은 통화부터 대본을 보며 걸어 보세요.",
+      "recommendedScenarioId": "restaurant-reserve",
+      "colors": ["#FF8A3D", "#F04452"]
+    },
+    "text": {
+      "id": "text",
+      "name": "문자 선호형",
+      "emoji": "💬",
+      "tagline": "글로 하면 전투력 최강",
+      "description": "글로는 누구보다 깔끔하게 소통하는 타입이에요. 문자 대안과 3줄 대본을 같이 쓰면 전화도 금방 손에 익어요.",
+      "tip": "환불 요청처럼 문자로도 되는 일을 전화로 한 번 해 보세요.",
+      "recommendedScenarioId": "refund-request",
+      "colors": ["#15C47E", "#0E9F6E"]
+    },
+    "firststep": {
+      "id": "firststep",
+      "name": "첫걸음 시작형",
+      "emoji": "🌱",
+      "tagline": "성장 가능성 최대",
+      "description": "이제 막 통화 근육을 키우기 시작한 타입이에요. 가장 쉬운 3줄 대본부터 소리 내어 따라 읽으면 한 단계씩 올라갈 수 있어요.",
+      "tip": "병원 예약처럼 정해진 말만 하면 되는 통화로 시작해 보세요.",
+      "recommendedScenarioId": "hospital-reserve",
+      "colors": ["#8B5CF6", "#6D28D9"]
+    }
+  }
+}

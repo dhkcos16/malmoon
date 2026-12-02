@@ -1,0 +1,772 @@
+[
+  {
+    "id": "restaurant-reserve",
+    "category": "reserve",
+    "title": "식당 예약하기",
+    "emoji": "🍽️",
+    "situation": "가고 싶은 식당에 자리를 잡아야 할 때",
+    "blanks": [
+      { "key": "place", "label": "가게 이름", "placeholder": "말문식당" },
+      { "key": "date", "label": "날짜·시간", "placeholder": "토요일 저녁 7시" },
+      { "key": "people", "label": "인원", "placeholder": "4명" },
+      { "key": "name", "label": "예약자 이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {place} 맞죠? 예약하려고 전화드렸어요.",
+      "purpose": "{date}에 {people} 자리 있을까요?",
+      "closing": "네, {name} 이름으로 부탁드려요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "그 시간은 자리가 다 찼어요.", "a": "그럼 가장 가까운 시간으로 가능할까요?" },
+      { "q": "연락처 알려 주시겠어요?", "a": "지금 거는 이 번호로 해 주세요." },
+      { "q": "룸이나 창가 자리 원하세요?", "a": "아무 데나 괜찮아요. 편한 자리로 부탁드려요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {date}에 {people} 예약 가능할지 여쭤봅니다. 예약자는 {name}입니다. 감사합니다.",
+      "short": "{date} {people} 예약 가능할까요? ({name})"
+    }
+  },
+  {
+    "id": "hospital-reserve",
+    "category": "reserve",
+    "title": "병원 진료 예약하기",
+    "emoji": "🏥",
+    "situation": "처음 가는 병원에 진료를 잡아야 할 때",
+    "blanks": [
+      { "key": "place", "label": "병원 이름", "placeholder": "말문의원" },
+      { "key": "date", "label": "희망 날짜·시간", "placeholder": "내일 오전" },
+      { "key": "reason", "label": "진료 내용", "placeholder": "감기 진료" },
+      { "key": "name", "label": "이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {place} 맞죠? 진료 예약하려고 전화드렸어요.",
+      "purpose": "{date}에 {reason} 예약 가능할까요?",
+      "closing": "네, {name} 이름으로 예약해 주세요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "처음 오시는 거예요?", "a": "네, 처음이에요. 따로 챙겨 갈 게 있을까요?" },
+      { "q": "성함이랑 생년월일 알려 주세요.", "a": "{name}입니다. 생년월일 바로 말씀드릴게요." },
+      { "q": "그날은 오전만 돼요.", "a": "그럼 오전 중에 가장 빠른 시간으로 할게요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {date}에 {reason} 예약하고 싶어 연락드립니다. 처음 방문하는 {name}입니다.",
+      "short": "{date} {reason} 예약 가능할까요? ({name})"
+    }
+  },
+  {
+    "id": "hospital-change",
+    "category": "reserve",
+    "title": "병원 예약 날짜 바꾸기",
+    "emoji": "🔁",
+    "situation": "잡아 둔 진료 날짜를 옮겨야 할 때",
+    "blanks": [
+      { "key": "place", "label": "병원 이름", "placeholder": "말문의원" },
+      { "key": "original", "label": "원래 날짜", "placeholder": "화요일 3시" },
+      { "key": "wish", "label": "희망 날짜", "placeholder": "목요일 오후" },
+      { "key": "name", "label": "이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {place} 맞죠? 예약 바꾸려고 전화드렸어요.",
+      "purpose": "{original} 예약을 {wish:로} 옮길 수 있을까요?",
+      "closing": "네, 감사합니다. 그때 뵐게요."
+    },
+    "rebuttals": [
+      { "q": "성함이랑 생년월일이요?", "a": "{name}입니다. 생년월일 바로 말씀드릴게요." },
+      { "q": "그날은 오전만 돼요.", "a": "그럼 오전으로 할게요." },
+      { "q": "원래 예약이 언제셨죠?", "a": "{original:이었어요}." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {original}에 예약한 {name}입니다. {wish:로} 바꿀 수 있을까요?",
+      "short": "{name} 예약 {wish:로} 변경 부탁드려요."
+    }
+  },
+  {
+    "id": "hair-reserve",
+    "category": "reserve",
+    "title": "미용실 예약하기",
+    "emoji": "💇",
+    "situation": "머리 하러 가기 전에 시간을 잡을 때",
+    "blanks": [
+      { "key": "place", "label": "미용실 이름", "placeholder": "말문헤어" },
+      { "key": "date", "label": "날짜·시간", "placeholder": "금요일 오후 2시" },
+      { "key": "service", "label": "시술", "placeholder": "커트" },
+      { "key": "name", "label": "이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {place} 맞죠? 예약하려고 전화드렸어요.",
+      "purpose": "{date}에 {service} 가능할까요?",
+      "closing": "네, {name} 이름으로 부탁드려요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "원하시는 디자이너 있으세요?", "a": "아니요, 가능한 분으로 해 주세요." },
+      { "q": "그 시간은 어려워요.", "a": "그럼 그날 가능한 시간 알려 주시겠어요?" },
+      { "q": "길이는 어느 정도로 하실 거예요?", "a": "가서 사진 보여 드리면서 상담받을게요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {date}에 {service} 예약 가능할지 문의드립니다. {name}입니다.",
+      "short": "{date} {service} 예약 가능할까요? ({name})"
+    }
+  },
+  {
+    "id": "stay-reserve",
+    "category": "reserve",
+    "title": "숙소 예약 문의하기",
+    "emoji": "🏨",
+    "situation": "펜션이나 숙소에 빈방을 물어볼 때",
+    "blanks": [
+      { "key": "place", "label": "숙소 이름", "placeholder": "말문펜션" },
+      { "key": "date", "label": "체크인 날짜", "placeholder": "다음 달 3일" },
+      { "key": "nights", "label": "숙박 기간", "placeholder": "1박" },
+      { "key": "people", "label": "인원", "placeholder": "2명" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {place} 맞죠? 예약 문의드리려고 전화했어요.",
+      "purpose": "{date}부터 {nights}, {people} 묵을 방 있을까요?",
+      "closing": "네, 그걸로 할게요. 안내는 문자로 부탁드려요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "온라인으로 예약하시면 더 저렴해요.", "a": "아, 그럼 온라인으로 할게요. 알려 주셔서 감사해요." },
+      { "q": "조식 추가하시겠어요?", "a": "아니요, 괜찮아요." },
+      { "q": "입금하셔야 예약이 확정돼요.", "a": "네, 계좌를 문자로 보내 주시면 바로 입금할게요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {date}부터 {nights} {people} 숙박 가능한 방이 있는지 문의드립니다.",
+      "short": "{date} {nights} {people} 방 있을까요?"
+    }
+  },
+  {
+    "id": "order-cancel",
+    "category": "refund",
+    "title": "주문 취소하기",
+    "emoji": "🛒",
+    "situation": "주문한 물건을 받기 전에 취소하고 싶을 때",
+    "blanks": [
+      { "key": "shop", "label": "가게·쇼핑몰", "placeholder": "말문마켓" },
+      { "key": "when", "label": "주문한 때", "placeholder": "어제" },
+      { "key": "item", "label": "상품", "placeholder": "운동화" },
+      { "key": "name", "label": "주문자 이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {shop} 맞죠? 주문 취소하려고 전화드렸어요.",
+      "purpose": "{when} 주문한 {item}, 취소할 수 있을까요?",
+      "closing": "네, 처리되면 문자로 알려 주세요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "주문자 성함이 어떻게 되세요?", "a": "{name}입니다." },
+      { "q": "이미 발송됐어요.", "a": "그럼 받고 나서 반품으로 할게요. 방법 알려 주시겠어요?" },
+      { "q": "취소 사유가 어떻게 되세요?", "a": "단순 변심이에요. 번거롭게 해서 죄송해요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {when} {item} 주문한 {name}입니다. 주문 취소 부탁드립니다.",
+      "short": "{name} {item} 주문 취소 부탁드려요."
+    }
+  },
+  {
+    "id": "refund-request",
+    "category": "refund",
+    "title": "환불 요청하기",
+    "emoji": "💸",
+    "situation": "산 물건이 마음에 안 들어 돌려받고 싶을 때",
+    "blanks": [
+      { "key": "shop", "label": "가게·쇼핑몰", "placeholder": "말문마켓" },
+      { "key": "item", "label": "상품", "placeholder": "니트" },
+      { "key": "reason", "label": "이유", "placeholder": "사이즈가 안 맞아요" },
+      { "key": "name", "label": "주문자 이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {shop} 맞죠? 환불 문의드리려고 전화했어요.",
+      "purpose": "{item} 환불하고 싶어서요. {reason}.",
+      "closing": "절차를 문자로 보내 주시면 그대로 할게요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "영수증 있으세요?", "a": "네, 있어요. 사진으로 보내 드릴까요?" },
+      { "q": "사용하신 제품은 환불이 어려워요.", "a": "그럼 교환은 가능할까요?" },
+      { "q": "반품 택배비는 고객 부담이에요.", "a": "네, 알겠습니다. 그렇게 진행해 주세요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {item} 주문한 {name}입니다. {reason}. 환불 가능할지 문의드립니다.",
+      "short": "{name} {item} 환불 문의드려요. {reason}."
+    }
+  },
+  {
+    "id": "subscription-cancel",
+    "category": "refund",
+    "title": "정기결제 해지하기",
+    "emoji": "🔕",
+    "situation": "안 쓰는 구독을 끊고 싶은데 전화만 될 때",
+    "blanks": [
+      { "key": "service", "label": "서비스 이름", "placeholder": "말문TV" },
+      { "key": "account", "label": "가입 정보", "placeholder": "이 휴대폰 번호" },
+      { "key": "name", "label": "이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {service} 고객센터 맞죠? 해지하려고 전화드렸어요.",
+      "purpose": "{account}로 가입한 구독, 이번 달까지만 쓰고 해지할게요.",
+      "closing": "해지되면 문자로 확인 부탁드려요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "3개월 할인해 드릴 테니 유지하시겠어요?", "a": "감사하지만 괜찮아요. 해지로 진행해 주세요." },
+      { "q": "본인 확인을 위해 성함 알려 주세요.", "a": "{name}입니다." },
+      { "q": "남은 기간은 환불이 안 돼요.", "a": "네, 괜찮아요. 다음 결제만 안 되게 해 주세요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {account}로 가입한 {name}입니다. {service} 정기결제 해지를 요청드립니다.",
+      "short": "{name} {service} 구독 해지 부탁드려요."
+    }
+  },
+  {
+    "id": "reservation-cancel",
+    "category": "refund",
+    "title": "예약 취소하기",
+    "emoji": "🙏",
+    "situation": "잡아 둔 예약에 못 가게 됐을 때",
+    "blanks": [
+      { "key": "place", "label": "가게 이름", "placeholder": "말문식당" },
+      { "key": "date", "label": "예약 날짜", "placeholder": "토요일 저녁 7시" },
+      { "key": "name", "label": "예약자 이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {place} 맞죠? 예약 취소하려고 전화드렸어요.",
+      "purpose": "{date}에 {name} 이름으로 한 예약, 취소 부탁드려요.",
+      "closing": "갑자기 취소해서 죄송해요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "날짜만 바꾸시는 건 어떠세요?", "a": "이번엔 취소할게요. 다음에 다시 예약할게요." },
+      { "q": "취소 수수료가 있어요.", "a": "얼마인지 알려 주시겠어요? 확인하고 진행할게요." },
+      { "q": "예약하신 연락처가 어떻게 되세요?", "a": "지금 거는 이 번호예요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {date}에 예약한 {name}입니다. 사정이 생겨 예약을 취소하고 싶습니다. 죄송합니다.",
+      "short": "{date} {name} 예약 취소 부탁드려요."
+    }
+  },
+  {
+    "id": "exchange-request",
+    "category": "refund",
+    "title": "받은 상품 교환하기",
+    "emoji": "📦",
+    "situation": "배송 온 물건이 주문한 것과 다를 때",
+    "blanks": [
+      { "key": "shop", "label": "가게·쇼핑몰", "placeholder": "말문마켓" },
+      { "key": "item", "label": "상품", "placeholder": "후드티" },
+      { "key": "problem", "label": "문제", "placeholder": "색상이 달라요" },
+      { "key": "name", "label": "주문자 이름", "placeholder": "김토스" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {shop} 맞죠? 받은 상품 때문에 전화드렸어요.",
+      "purpose": "주문한 {item}, {problem}. 교환 가능할까요?",
+      "closing": "회수 일정은 문자로 알려 주세요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "사진 보내 주실 수 있나요?", "a": "네, 어디로 보내면 될까요?" },
+      { "q": "재고가 없어서 환불만 돼요.", "a": "그럼 환불로 진행해 주세요." },
+      { "q": "주문번호 알려 주세요.", "a": "잠시만요, 주문 문자 보고 불러 드릴게요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {item} 주문한 {name}입니다. 받은 상품이 {problem}. 교환 가능할지 문의드립니다.",
+      "short": "{name} {item} 교환 문의드려요. {problem}."
+    }
+  },
+  {
+    "id": "repair-request",
+    "category": "landlord",
+    "title": "고장 수리 요청하기",
+    "emoji": "🔧",
+    "situation": "보일러나 수도가 고장 나서 집주인에게 알릴 때",
+    "blanks": [
+      { "key": "landlord", "label": "부르는 호칭", "placeholder": "사장님" },
+      { "key": "home", "label": "호수", "placeholder": "302호" },
+      { "key": "problem", "label": "고장 내용", "placeholder": "보일러가 안 돼요" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {landlord}. {home} 사는 세입자입니다.",
+      "purpose": "{problem}. 수리 가능할까요?",
+      "closing": "편하신 시간 알려 주시면 맞춰 둘게요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "언제부터 그랬어요?", "a": "며칠 전부터요. 사진 찍어서 보내 드릴게요." },
+      { "q": "업체 직접 부르고 영수증 주세요.", "a": "네, 그렇게 할게요. 비용은 나중에 정산해 주시는 거죠?" },
+      { "q": "이번 주는 바빠서 어려워요.", "a": "그럼 다음 주 언제쯤 가능하실까요?" }
+    ],
+    "sms": {
+      "polite": "안녕하세요 {landlord}, {home} 세입자입니다. {problem}. 수리 가능하실지 여쭤봅니다.",
+      "short": "{home}입니다. {problem}. 수리 부탁드려요."
+    }
+  },
+  {
+    "id": "rent-delay",
+    "category": "landlord",
+    "title": "월세 늦어진다고 알리기",
+    "emoji": "🗓️",
+    "situation": "월세 날짜를 못 맞출 것 같을 때 미리 말할 때",
+    "blanks": [
+      { "key": "landlord", "label": "부르는 호칭", "placeholder": "사장님" },
+      { "key": "home", "label": "호수", "placeholder": "302호" },
+      { "key": "date", "label": "보낼 수 있는 날", "placeholder": "이번 주 금요일" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {landlord}. {home} 사는 세입자입니다.",
+      "purpose": "이번 달 월세가 조금 늦어질 것 같아요. {date}까지 꼭 보내 드릴게요.",
+      "closing": "미리 말씀드리려고 연락드렸어요. 양해 부탁드려요."
+    },
+    "rebuttals": [
+      { "q": "왜 늦어지는데요?", "a": "급여일이 밀려서요. 날짜는 꼭 지킬게요." },
+      { "q": "연체료 있는 거 아시죠?", "a": "네, 알고 있어요. 최대한 빨리 보낼게요." },
+      { "q": "일부라도 먼저 보내 줄 수 있어요?", "a": "네, 오늘 일부 먼저 보내 드릴게요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요 {landlord}, {home} 세입자입니다. 이번 달 월세가 늦어질 것 같아 미리 말씀드려요. {date}까지 꼭 보내 드리겠습니다.",
+      "short": "{home}입니다. 이번 달 월세 {date}까지 보내 드릴게요. 죄송합니다."
+    }
+  },
+  {
+    "id": "move-out",
+    "category": "landlord",
+    "title": "이사 나간다고 알리기",
+    "emoji": "🚚",
+    "situation": "계약이 끝나서 이사 날짜를 정할 때",
+    "blanks": [
+      { "key": "landlord", "label": "부르는 호칭", "placeholder": "사장님" },
+      { "key": "home", "label": "호수", "placeholder": "302호" },
+      { "key": "date", "label": "이사 날짜", "placeholder": "다음 달 말" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {landlord}. {home} 사는 세입자입니다.",
+      "purpose": "계약 끝나는 대로 {date}에 이사 나가려고요.",
+      "closing": "보증금 돌려받는 일정도 알려 주시면 감사하겠습니다."
+    },
+    "rebuttals": [
+      { "q": "새 세입자 구할 때까지 기다려 줄래요?", "a": "계약 끝나는 날 나가고 싶어요. 집 보여 주는 건 도와드릴게요." },
+      { "q": "집 보러 사람 와도 돼요?", "a": "네, 미리 연락 주시면 시간 맞춰 둘게요." },
+      { "q": "집 상태 확인하고 보증금 드릴게요.", "a": "네, 이사하는 날 같이 확인해요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요 {landlord}, {home} 세입자입니다. 계약 만료에 맞춰 {date}에 이사하려고 합니다. 보증금 반환 일정도 알려 주시면 감사하겠습니다.",
+      "short": "{home}입니다. {date}에 이사 나갑니다. 보증금 일정 알려 주세요."
+    }
+  },
+  {
+    "id": "noise-report",
+    "category": "landlord",
+    "title": "관리사무소에 소음 전달하기",
+    "emoji": "🔊",
+    "situation": "층간 소음을 직접 말하기 어려울 때",
+    "blanks": [
+      { "key": "home", "label": "우리 집", "placeholder": "302호" },
+      { "key": "problem", "label": "불편한 점", "placeholder": "밤마다 위층 소리가 커요" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, 관리사무소 맞죠? {home} 사는 사람인데요.",
+      "purpose": "{problem}. 안내 방송이나 전달 좀 부탁드릴 수 있을까요?",
+      "closing": "제 호수는 말씀 안 해 주셔도 돼요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "주로 몇 시쯤 그래요?", "a": "밤 11시 넘어서 자주 그래요." },
+      { "q": "직접 말씀해 보셨어요?", "a": "아직이요. 직접 말하기는 조심스러워서요." },
+      { "q": "어느 집인지 확실해요?", "a": "정확하진 않아요. 위층 쪽인 것 같아요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {home} 입주민입니다. {problem}. 안내 방송이나 전달 부탁드려도 될까요?",
+      "short": "{home}입니다. {problem}. 안내 부탁드려요."
+    }
+  },
+  {
+    "id": "contract-renew",
+    "category": "landlord",
+    "title": "재계약 물어보기",
+    "emoji": "✍️",
+    "situation": "지금 집에 더 살고 싶을 때",
+    "blanks": [
+      { "key": "landlord", "label": "부르는 호칭", "placeholder": "사장님" },
+      { "key": "home", "label": "호수", "placeholder": "302호" },
+      { "key": "period", "label": "더 살고 싶은 기간", "placeholder": "2년" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {landlord}. {home} 사는 세입자입니다.",
+      "purpose": "계약이 곧 끝나서요. {period} 더 살고 싶은데 재계약 가능할까요?",
+      "closing": "조건을 문자로 주시면 확인하고 답드릴게요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "보증금을 좀 올려야 할 것 같아요.", "a": "얼마 정도 생각하세요? 생각해 보고 다시 연락드릴게요." },
+      { "q": "월세로 바꾸면 어때요?", "a": "지금 조건이면 좋겠어요. 한번 생각해 볼게요." },
+      { "q": "계약서 다시 써야 해요.", "a": "네, 편하신 날 알려 주세요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요 {landlord}, {home} 세입자입니다. 계약 만료가 다가와서요, {period} 더 살고 싶은데 재계약 가능할지 여쭤봅니다.",
+      "short": "{home}입니다. {period} 재계약 가능할까요?"
+    }
+  },
+  {
+    "id": "sick-leave",
+    "category": "work",
+    "title": "아파서 쉰다고 말하기",
+    "emoji": "🤒",
+    "situation": "아침에 몸이 안 좋아 출근이 어려울 때",
+    "blanks": [
+      { "key": "boss", "label": "상사 호칭", "placeholder": "팀장님" },
+      { "key": "name", "label": "내 이름", "placeholder": "김토스" },
+      { "key": "reason", "label": "이유", "placeholder": "열이 많이 나서" }
+    ],
+    "script": {
+      "greeting": "{boss}, 안녕하세요. {name}입니다.",
+      "purpose": "{reason} 오늘 출근이 어려울 것 같아요. 연차로 처리해도 될까요?",
+      "closing": "급한 건 메신저로 확인할게요. 죄송합니다."
+    },
+    "rebuttals": [
+      { "q": "오후에라도 나올 수 있어요?", "a": "오늘은 쉬어야 할 것 같아요. 내일 상태 보고 바로 말씀드릴게요." },
+      { "q": "오늘 회의는 어떻게 하죠?", "a": "자료는 메신저로 바로 보내 드릴게요." },
+      { "q": "병원은 가 봤어요?", "a": "네, 오늘 다녀오려고요." }
+    ],
+    "sms": {
+      "polite": "{boss}, {name}입니다. {reason} 오늘 출근이 어려울 것 같습니다. 연차로 처리 부탁드려도 될까요? 급한 건은 메신저로 확인하겠습니다.",
+      "short": "{boss}, {name}입니다. {reason} 오늘 연차 쓰겠습니다. 죄송합니다."
+    }
+  },
+  {
+    "id": "late-notice",
+    "category": "work",
+    "title": "지각한다고 알리기",
+    "emoji": "🏃",
+    "situation": "출근길에 늦을 것 같을 때",
+    "blanks": [
+      { "key": "boss", "label": "상사 호칭", "placeholder": "팀장님" },
+      { "key": "name", "label": "내 이름", "placeholder": "김토스" },
+      { "key": "time", "label": "늦는 시간", "placeholder": "20분" }
+    ],
+    "script": {
+      "greeting": "{boss}, 안녕하세요. {name}입니다.",
+      "purpose": "지하철이 늦어져서 {time} 정도 늦을 것 같아요.",
+      "closing": "도착하면 바로 말씀드릴게요. 죄송합니다."
+    },
+    "rebuttals": [
+      { "q": "아침 회의는 들어올 수 있어요?", "a": "시작 전엔 어렵고, 도착하자마자 들어갈게요." },
+      { "q": "정확히 몇 시쯤 와요?", "a": "{time} 안에는 도착해요." },
+      { "q": "다음엔 조금 일찍 나와요.", "a": "네, 그렇게 할게요." }
+    ],
+    "sms": {
+      "polite": "{boss}, {name}입니다. 교통 사정으로 {time} 정도 늦을 것 같습니다. 도착하면 바로 말씀드리겠습니다. 죄송합니다.",
+      "short": "{boss}, {name}입니다. {time} 정도 늦습니다. 죄송합니다."
+    }
+  },
+  {
+    "id": "client-call",
+    "category": "work",
+    "title": "거래처에 일정 확인하기",
+    "emoji": "📞",
+    "situation": "업무 때문에 처음 통화하는 담당자에게 걸 때",
+    "blanks": [
+      { "key": "company", "label": "거래처 이름", "placeholder": "말문상사" },
+      { "key": "person", "label": "담당자", "placeholder": "박 매니저님" },
+      { "key": "name", "label": "내 소속·이름", "placeholder": "토스팀 김토스" },
+      { "key": "topic", "label": "용건", "placeholder": "다음 주 미팅" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {company} {person} 맞으시죠? {name}입니다.",
+      "purpose": "{topic} 일정 확인차 연락드렸어요. 지금 잠깐 통화 괜찮으세요?",
+      "closing": "정리한 내용은 메일로 다시 보내 드릴게요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "지금 회의 중이라서요.", "a": "네, 편하실 때 다시 전화드릴게요. 몇 시쯤 괜찮으세요?" },
+      { "q": "그 날짜는 어렵겠는데요.", "a": "그럼 가능한 날짜 두세 개만 알려 주시겠어요?" },
+      { "q": "담당자가 바뀌었어요.", "a": "아, 그럼 새 담당자분 연락처 알려 주실 수 있을까요?" }
+    ],
+    "sms": {
+      "polite": "안녕하세요 {person}, {name}입니다. {topic} 일정 확인차 연락드렸습니다. 편하실 때 회신 부탁드립니다.",
+      "short": "{person}, {name}입니다. {topic} 일정 확인 부탁드립니다."
+    }
+  },
+  {
+    "id": "interview-reschedule",
+    "category": "work",
+    "title": "면접 일정 조율하기",
+    "emoji": "👔",
+    "situation": "안내받은 면접 날짜가 어려울 때",
+    "blanks": [
+      { "key": "company", "label": "회사 이름", "placeholder": "말문컴퍼니" },
+      { "key": "name", "label": "내 이름", "placeholder": "김토스" },
+      { "key": "date", "label": "가능한 날짜", "placeholder": "다음 주 수요일" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {company} 인사팀 맞죠? 면접 연락받은 {name}입니다.",
+      "purpose": "안내받은 날짜가 어려워서요. {date:로} 조정 가능할까요?",
+      "closing": "확정되면 문자로 부탁드려요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "그 날짜는 안 되는데요.", "a": "그럼 가능한 날짜 중에 맞춰 볼게요. 알려 주시겠어요?" },
+      { "q": "화상 면접도 괜찮으세요?", "a": "네, 괜찮아요." },
+      { "q": "준비물 안내 받으셨어요?", "a": "아직이요. 문자로 보내 주시면 챙길게요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, 면접 안내받은 {name}입니다. 안내받은 날짜에 참석이 어려워 {date:로} 조정 가능할지 여쭤봅니다.",
+      "short": "면접 대상자 {name}입니다. {date:로} 일정 조정 가능할까요?"
+    }
+  },
+  {
+    "id": "leave-request",
+    "category": "work",
+    "title": "연차 쓰겠다고 말하기",
+    "emoji": "🌴",
+    "situation": "쉬고 싶은 날을 미리 말할 때",
+    "blanks": [
+      { "key": "boss", "label": "상사 호칭", "placeholder": "팀장님" },
+      { "key": "name", "label": "내 이름", "placeholder": "김토스" },
+      { "key": "date", "label": "쉬고 싶은 날", "placeholder": "다음 주 금요일" }
+    ],
+    "script": {
+      "greeting": "{boss}, 안녕하세요. {name}입니다.",
+      "purpose": "{date}에 연차를 쓰고 싶은데 괜찮을까요?",
+      "closing": "업무는 미리 정리해 둘게요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "그날 바쁜데 다른 날은 안 돼요?", "a": "그럼 가능한 날로 맞춰 볼게요." },
+      { "q": "무슨 일 있어요?", "a": "개인 일정이 있어서요." },
+      { "q": "인수인계는요?", "a": "전날까지 정리해서 공유할게요." }
+    ],
+    "sms": {
+      "polite": "{boss}, {name}입니다. {date}에 연차를 사용하고 싶은데 괜찮으실까요? 업무는 미리 정리해 두겠습니다.",
+      "short": "{boss}, {date} 연차 사용 괜찮을까요? ({name})"
+    }
+  },
+  {
+    "id": "sales-call-decline",
+    "category": "decline",
+    "title": "영업 전화 거절하기",
+    "emoji": "🙅",
+    "situation": "원치 않는 광고 전화가 왔을 때",
+    "blanks": [],
+    "script": {
+      "greeting": "죄송한데 관심 없어요.",
+      "purpose": "앞으로 이 번호로는 연락 안 주셨으면 해요.",
+      "closing": "그럼 끊을게요. 수고하세요."
+    },
+    "rebuttals": [
+      { "q": "1분만 들어 보세요.", "a": "괜찮아요. 관심 없어서 끊을게요." },
+      { "q": "혜택이 정말 좋은데요.", "a": "네, 그래도 괜찮아요." },
+      { "q": "그럼 다음에 다시 연락드릴게요.", "a": "아니요, 수신 거부로 처리해 주세요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, 안내 주신 내용은 관심이 없습니다. 앞으로 연락 주지 않으셨으면 합니다.",
+      "short": "관심 없습니다. 연락 사양할게요."
+    }
+  },
+  {
+    "id": "invite-decline",
+    "category": "decline",
+    "title": "모임 초대 거절하기",
+    "emoji": "🎉",
+    "situation": "가기 어려운 모임에 못 간다고 말할 때",
+    "blanks": [
+      { "key": "event", "label": "모임", "placeholder": "이번 주 토요일 모임" }
+    ],
+    "script": {
+      "greeting": "안녕, 지금 잠깐 통화 돼?",
+      "purpose": "{event} 말이야, 이번엔 못 갈 것 같아.",
+      "closing": "불러 줘서 고마워. 다음엔 꼭 보자!"
+    },
+    "rebuttals": [
+      { "q": "잠깐 들렀다 가면 안 돼?", "a": "이번엔 정말 어려워. 다음엔 꼭 갈게." },
+      { "q": "무슨 일 있어?", "a": "그날 다른 일정이 있어서 그래." },
+      { "q": "그럼 언제 시간 돼?", "a": "다음 주 중에 내가 먼저 연락할게." }
+    ],
+    "sms": {
+      "polite": "불러 줘서 고마워! {event:은} 이번엔 일정 때문에 못 갈 것 같아. 다음엔 꼭 함께할게.",
+      "short": "{event} 이번엔 못 가! 다음에 꼭 보자."
+    }
+  },
+  {
+    "id": "plan-upsell-decline",
+    "category": "decline",
+    "title": "요금제 권유 거절하기",
+    "emoji": "📱",
+    "situation": "통신사나 카드사에서 상품을 권할 때",
+    "blanks": [],
+    "script": {
+      "greeting": "네, 말씀은 잘 들었어요.",
+      "purpose": "지금 쓰는 걸로 충분해서 바꿀 생각은 없어요.",
+      "closing": "필요하면 제가 먼저 연락드릴게요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "지금 바꾸시면 위약금이 없어요.", "a": "그래도 괜찮아요." },
+      { "q": "더 저렴하게 쓰실 수 있어요.", "a": "지금도 만족해요. 감사합니다." },
+      { "q": "고객님께만 드리는 혜택이에요.", "a": "감사하지만 괜찮아요. 이만 끊을게요." }
+    ],
+    "sms": {
+      "polite": "안내 감사합니다. 지금 이용 중인 상품으로 충분해 변경 의사가 없습니다.",
+      "short": "변경 의사 없습니다. 감사합니다."
+    }
+  },
+  {
+    "id": "favor-decline",
+    "category": "decline",
+    "title": "부탁 거절하기",
+    "emoji": "🤚",
+    "situation": "들어주기 어려운 부탁을 받았을 때",
+    "blanks": [
+      { "key": "task", "label": "부탁받은 일", "placeholder": "주말 이사 돕기" }
+    ],
+    "script": {
+      "greeting": "응, 아까 얘기한 것 때문에 전화했어.",
+      "purpose": "{task:는} 이번엔 어려울 것 같아. 미안해.",
+      "closing": "다른 걸로 도울 수 있으면 말해 줘."
+    },
+    "rebuttals": [
+      { "q": "한 시간만이라도 안 될까?", "a": "미안, 이번엔 정말 시간이 안 돼." },
+      { "q": "너밖에 부탁할 사람이 없어서 그래.", "a": "그렇게 생각해 줘서 고마워. 그래도 이번엔 어려워." },
+      { "q": "그럼 누구한테 부탁하지?", "a": "같이 다른 방법 찾아볼까?" }
+    ],
+    "sms": {
+      "polite": "생각해 봤는데 {task:는} 이번엔 어려울 것 같아. 미안해. 다른 걸로 도울 수 있으면 말해 줘.",
+      "short": "{task:는} 이번엔 어려워. 미안해!"
+    }
+  },
+  {
+    "id": "plan-postpone",
+    "category": "decline",
+    "title": "약속 미루기",
+    "emoji": "⏰",
+    "situation": "잡아 둔 약속을 다른 날로 옮겨야 할 때",
+    "blanks": [
+      { "key": "event", "label": "약속", "placeholder": "내일 저녁 약속" },
+      { "key": "date", "label": "제안할 날", "placeholder": "다음 주 화요일" }
+    ],
+    "script": {
+      "greeting": "안녕, 지금 통화 괜찮아?",
+      "purpose": "{event} 말인데, 사정이 생겨서 {date:로} 미룰 수 있을까?",
+      "closing": "갑자기 말해서 미안해. 다음엔 내가 살게!"
+    },
+    "rebuttals": [
+      { "q": "그날은 나도 안 되는데.", "a": "그럼 네가 편한 날 알려 줘. 맞출게." },
+      { "q": "무슨 일 있어?", "a": "일이 좀 생겼어. 만나서 얘기해 줄게." },
+      { "q": "벌써 예약했는데…", "a": "미안해. 취소 수수료 생기면 내가 낼게." }
+    ],
+    "sms": {
+      "polite": "미안한데 {event}, 사정이 생겨서 {date:로} 미룰 수 있을까? 갑자기 말해서 정말 미안해.",
+      "short": "{event} {date:로} 미뤄도 될까? 미안해!"
+    }
+  },
+  {
+    "id": "community-center",
+    "category": "public",
+    "title": "주민센터에 서류 묻기",
+    "emoji": "🏢",
+    "situation": "서류 떼러 가기 전에 준비물을 확인할 때",
+    "blanks": [
+      { "key": "doc", "label": "서류·업무", "placeholder": "전입신고" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, 주민센터 맞죠? {doc} 때문에 여쭤보려고요.",
+      "purpose": "{doc} 하려면 뭘 챙겨 가야 하나요?",
+      "closing": "네, 메모했어요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "온라인으로도 가능해요.", "a": "아, 그럼 어디서 하면 되는지 알려 주시겠어요?" },
+      { "q": "본인이 직접 오셔야 해요.", "a": "네, 운영 시간이 어떻게 되나요?" },
+      { "q": "신분증 꼭 가져오세요.", "a": "네, 챙겨 갈게요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {doc} 관련해 필요한 준비물을 알고 싶어 문의드립니다.",
+      "short": "{doc} 준비물 문의드려요."
+    }
+  },
+  {
+    "id": "tax-question",
+    "category": "public",
+    "title": "세금 서류 문의하기",
+    "emoji": "🧾",
+    "situation": "연말정산이나 세금 서류가 헷갈릴 때",
+    "blanks": [
+      { "key": "topic", "label": "문의 내용", "placeholder": "연말정산 서류" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {topic} 관련해서 문의드리려고요.",
+      "purpose": "제 경우에 어떤 서류가 필요한지 알 수 있을까요?",
+      "closing": "안내해 주신 대로 준비할게요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "홈택스에서 확인하실 수 있어요.", "a": "홈택스 어느 메뉴에서 보면 될까요?" },
+      { "q": "회사에서 처리해 줄 거예요.", "a": "그럼 회사에 뭘 요청하면 될까요?" },
+      { "q": "담당 부서로 연결해 드릴게요.", "a": "네, 연결 부탁드려요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {topic} 관련해 필요한 서류를 문의드립니다.",
+      "short": "{topic} 필요 서류 문의드려요."
+    }
+  },
+  {
+    "id": "lost-item",
+    "category": "public",
+    "title": "잃어버린 물건 찾기",
+    "emoji": "🔎",
+    "situation": "지갑이나 휴대폰을 잃어버렸을 때",
+    "blanks": [
+      { "key": "date", "label": "잃어버린 때", "placeholder": "어제 저녁" },
+      { "key": "place", "label": "잃어버린 곳", "placeholder": "강남역 근처" },
+      { "key": "item", "label": "물건", "placeholder": "검은색 지갑" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, 분실물 문의드리려고 전화했어요.",
+      "purpose": "{date} {place}에서 {item} 잃어버렸는데요, 들어온 게 있을까요?",
+      "closing": "들어오면 이 번호로 연락 부탁드려요. 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "특징이 있나요?", "a": "안에 신분증이 들어 있어요." },
+      { "q": "아직 들어온 건 없어요.", "a": "그럼 어디에 분실 신고하면 될까요?" },
+      { "q": "유실물 센터로 가 보세요.", "a": "네, 위치 알려 주시겠어요?" }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {date} {place}에서 {item:을} 잃어버렸습니다. 혹시 들어온 물건이 있을까요?",
+      "short": "{date} {place}에서 {item} 분실했어요. 들어온 게 있을까요?"
+    }
+  },
+  {
+    "id": "health-center",
+    "category": "public",
+    "title": "보건소 접종 문의하기",
+    "emoji": "💉",
+    "situation": "예방접종 받으러 가기 전에 확인할 때",
+    "blanks": [
+      { "key": "vaccine", "label": "접종", "placeholder": "독감 예방접종" },
+      { "key": "date", "label": "가려는 날", "placeholder": "이번 주 금요일" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, 보건소 맞죠? {vaccine} 문의드리려고요.",
+      "purpose": "{date}에 가면 바로 맞을 수 있나요, 예약해야 하나요?",
+      "closing": "네, 안내 감사합니다."
+    },
+    "rebuttals": [
+      { "q": "예약제로만 운영해요.", "a": "그럼 지금 예약할 수 있을까요?" },
+      { "q": "대상자가 아니면 유료예요.", "a": "비용이 얼마인지 알려 주시겠어요?" },
+      { "q": "신분증 챙겨 오세요.", "a": "네, 챙겨 갈게요." }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {date}에 {vaccine:을} 받고 싶은데 예약이 필요한지 문의드립니다.",
+      "short": "{date} {vaccine} 예약 필요한가요?"
+    }
+  },
+  {
+    "id": "utility-bill",
+    "category": "public",
+    "title": "관리비·요금 문의하기",
+    "emoji": "💡",
+    "situation": "전기·가스 요금이 이상하게 많이 나왔을 때",
+    "blanks": [
+      { "key": "org", "label": "고객센터", "placeholder": "가스 고객센터" },
+      { "key": "topic", "label": "문의 내용", "placeholder": "이번 달 요금이 많이 나와서" },
+      { "key": "home", "label": "주소", "placeholder": "말문동 302호" }
+    ],
+    "script": {
+      "greeting": "안녕하세요, {org} 맞죠?",
+      "purpose": "{topic} 확인하고 싶어서 전화드렸어요.",
+      "closing": "설명 감사합니다. 확인해 볼게요."
+    },
+    "rebuttals": [
+      { "q": "고객번호 알려 주세요.", "a": "고지서 보고 불러 드릴게요. 잠시만요." },
+      { "q": "주소가 어떻게 되세요?", "a": "{home}입니다." },
+      { "q": "검침 날짜 기준으로 나와요.", "a": "그럼 다음 검침일이 언제인가요?" }
+    ],
+    "sms": {
+      "polite": "안녕하세요, {home} 거주자입니다. {topic} 확인하고 싶어 문의드립니다.",
+      "short": "{home}입니다. {topic} 문의드려요."
+    }
+  }
+]

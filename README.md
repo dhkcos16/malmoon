@@ -1,1 +1,37 @@
-# malmoon
+# 말문트기 (malmoon)
+
+전화해야 할 상황을 고르면 3줄 대본(첫인사·용건·마무리)과 문자 대안을 바로 주는 토스 앱인토스 미니앱이에요.
+
+## MVP 범위 (Phase 1)
+
+- 6개 카테고리 30종 3줄 대본: 빈칸 채우기, 대본 복사, 읽기 모드(통화 중 큰 글씨)
+- 문자 변환: 정중하게 / 간결하게 2가지
+- 보상형 광고로 "예상 질문 3개" 열기 (광고를 못 띄우면 무료로 열림)
+- 통화 전투력 테스트 5문항 → 유형 결과 카드(Canvas PNG) → 토스 공유(UTM 딥링크)
+- 저장한 대본·최근 본 대본·테스트 결과는 기기(localStorage)에만 저장
+- 서버·로그인·마이크 권한 없음. 녹음·모의통화·음성은 Phase 2
+
+## 개발
+
+```bash
+npm install
+npm run dev        # 브라우저 + 앱인토스 devtools(mock SDK, AIT 패널)
+npm test           # 데이터 검증·조사 처리 단위 테스트
+npm run build      # tsc → vite build → ait build (malmoon.ait 생성)
+npm run deploy     # 콘솔 업로드 (API 키 필요, 사용자 PC에서)
+```
+
+## 출시 전 체크
+
+1. `.env.example`을 `.env.production`으로 복사하고 콘솔의 **실광고** 리워드 광고 그룹 ID를 넣은 뒤 `npm run build`
+2. `npm run deploy` 또는 콘솔에 `malmoon.ait` 업로드
+3. 콘솔 QR(`intoss-private://malmoon`)로 토스 앱에서 확인: 뒤로가기(첫 화면에서 종료), 광고 끝까지 보기 → 예상 질문 열림, 결과 카드 공유
+4. 앱 정보와 번들 함께 검수 요청
+
+## 구조
+
+- `src/data/scenarios.json` 대본 30종 (`{key}` 빈칸, `{key:을}`처럼 조사 자동 처리)
+- `src/data/phobiaTest.json` 테스트 5문항·4유형
+- `src/lib/toss.ts` SDK 호출(복사, 공유, 지표, 보상형 광고) — 토스 앱 밖에서도 대체 동작
+- `src/lib/router.ts` 해시 라우터 + 공유 딥링크(`?screen=test`) 진입
+- 지표 이벤트: `script_complete`, `sms_copy`, `share_click`, `rehearsal_unlock`, `test_complete`, `scenario_open`

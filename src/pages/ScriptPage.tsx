@@ -1,0 +1,302 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '@toss/tds-mobile';
+import { categoryOf, getScenario } from '../lib/data';
+import { navigate } from '../lib/router';
+import { fillTemplate, segmentTemplate } from '../lib/template';
+import { RewardedAd, copyText, logEvent } from '../lib/toss';
+import { useBookmarks, useFills, useRecent, useUnlocked } from '../lib/useStore';
+import { ScriptText } from '../components/ScriptText';
+import { useToast } from '../components/Toast';
+
+type Tab = 'call' | 'sms';
+type SmsTone = 'polite' | 'short';
+
+const LINE_LABELS = ['첫인사', '용건', '마무리'] as const;
+
+export function ScriptPage({ id, read }: { id: string; read: boolean }) {
+  const scenario = getScenario(id);
+  const toast = useToast();
+  const { fills, setFill } = useFills();
+  const { bookmarks, toggleBookmark } = useBookmarks();
+  const { pushRecent } = useRecent();
+  const { unlocked, unlock } = useUnlocked();
+  const [tab, setTab] = useState<Tab>('call');
+  const [tone, setTone] = useState<SmsTone>('polite');
+  const [unlocking, setUnlocking] = useState(false);
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const adRef = useRef<RewardedAd | null>(null);
+
+  useEffect(() => {
+    if (!scenario) return;
+    pushRecent(scenario.id);
+    logEvent('scenario_open', { scenario_id: scenario.id, category: scenario.category });
+  }, [scenario?.id]);
+
+  // 보상형 광고는 화면 진입 시 미리 불러와요.
+  useEffect(() => {
+    const ad = new RewardedAd();
+    adRef.current = ad;
+    ad.preload();
+    return () => ad.dispose();
+  }, []);
+
+  const labels = useMemo(
+    () => Object.fromEntries((scenario?.blanks ?? []).map((b) => [b.key, b.label])),
+    [scenario],
+  );
+
+  if (!scenario) {
+    return (
+      <main className="page">
+        <p className="empty">대본을 찾을 수 없어요.</p>
+        <Button display="block" onClick={() => navigate('/', { replace: true })}>
+          처음으로
+        </Button>
+      </main>
+    );
+  }
+
+  const lines = [scenario.script.greeting, scenario.script.purpose, scenario.script.closing];
+  const isUnlocked = unlocked.includes(scenario.id);
+  const isSaved = bookmarks.includes(scenario.id);
+  const emptyCount = scenario.blanks.filter((b) => !(fills[b.key] ?? '').trim()).length;
+  const fullScript = lines.map((l) => fillTemplate(l, fills, labels)).join('\n');
+  const smsText = fillTemplate(scenario.sms[tone], fills, labels);
+
+  const focusBlank = (key: string) => {
+    const el = inputRefs.current[key];
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus({ preventScroll: true });
+    }
+  };
+
+  const onCopyScript = async () => {
+    const ok = await copyText(fullScript);
+    toast(ok ? '대본을 복사했어요' : '복사하지 못했어요. 길게 눌러 복사해 주세요');
+    if (ok) logEvent('script_complete', { scenario_id: scenario.id, method: 'copy', empty_blanks: emptyCount });
+  };
+
+  const onReadMode = () => {
+    logEvent('script_complete', { scenario_id: scenario.id, method: 'read_mode', empty_blanks: emptyCount });
+    navigate(`/s/${scenario.id}/read`);
+  };
+
+  const onCopySms = async () => {
+    const ok = await copyText(smsText);
+    toast(ok ? '문자를 복사했어요. 메시지 앱에 붙여 넣으세요' : '복사하지 못했어요');
+    if (ok) logEvent('sms_copy', { scenario_id: scenario.id, tone });
+  };
+
+  const onUnlock = async () => {
+    if (unlocking) return;
+    setUnlocking(true);
+    const result = (await adRef.current?.show()) ?? 'free';
+    setUnlocking(false);
+    if (result === 'skipped') {
+      toast('광고를 끝까지 보면 예상 질문이 열려요');
+      return;
+    }
+    unlock(scenario.id);
+    logEvent('rehearsal_unlock', { scenario_id: scenario.id, via: result });
+    toast(result === 'free' ? '이번엔 광고 없이 열어 드렸어요' : '예상 질문 3개가 열렸어요');
+  };
+
+  /* ---------- 읽기 모드: 통화하면서 보는 큰 글씨 ---------- */
+  if (read) {
+    return (
+      <main className="page page--read">
+        <p className="read__hint">{scenario.title} · 통화하면서 보세요</p>
+        <ol className="read__lines">
+          {lines.map((l, i) => (
+            <li key={i} className="read__line">
+              <span className="read__label">
+                {i + 1}. {LINE_LABELS[i]}
+              </span>
+              <span className="read__text">
+                <ScriptText segments={segmentTemplate(l, fills, labels)} />
+              </span>
+            </li>
+          ))}
+        </ol>
+        {isUnlocked && (
+          <section className="read__rebuttals">
+            <h2 className="read__label">이렇게 물으면</h2>
+            {scenario.rebuttals.map((r, i) => (
+              <div key={i} className="read__qa">
+                <p className="read__q">“{fillTemplate(r.q, fills, labels)}”</p>
+                <p className="read__a">→ {fillTemplate(r.a, fills, labels)}</p>
+              </div>
+            ))}
+          </section>
+        )}
+      </main>
+    );
+  }
+
+  /* ---------- 대본 화면 ---------- */
+  return (
+    <main className="page page--with-cta">
+      <header className="script-head">
+        <span className="script-head__emoji" aria-hidden>
+          {scenario.emoji}
+        </span>
+        <div className="script-head__body">
+          <p className="script-head__cat">{categoryOf(scenario.category)?.label}</p>
+          <h1 className="script-head__title">{scenario.title}</h1>
+        </div>
+        <button
+          type="button"
+          className={`save-btn ${isSaved ? 'save-btn--on' : ''}`}
+          aria-pressed={isSaved}
+          aria-label={isSaved ? '저장 취소' : '대본 저장'}
+          onClick={() => {
+            toggleBookmark(scenario.id);
+            toast(isSaved ? '저장을 취소했어요' : '저장했어요. 홈에서 바로 찾을 수 있어요');
+          }}
+        >
+          {isSaved ? '★' : '☆'}
+        </button>
+      </header>
+
+      <div className="segment" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'call'}
+          className={`segment__item ${tab === 'call' ? 'segment__item--on' : ''}`}
+          onClick={() => setTab('call')}
+        >
+          3줄 대본
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'sms'}
+          className={`segment__item ${tab === 'sms' ? 'segment__item--on' : ''}`}
+          onClick={() => setTab('sms')}
+        >
+          문자로 보내기
+        </button>
+      </div>
+
+      {scenario.blanks.length > 0 && (
+        <section className="card">
+          <h2 className="card__title">
+            빈칸 채우기
+            {emptyCount > 0 && <span className="card__badge">{emptyCount}개 남음</span>}
+          </h2>
+          <div className="fields">
+            {scenario.blanks.map((b) => (
+              <label key={b.key} className="field">
+                <span className="field__label">{b.label}</span>
+                <input
+                  ref={(el) => {
+                    inputRefs.current[b.key] = el;
+                  }}
+                  className="field__input"
+                  value={fills[b.key] ?? ''}
+                  placeholder={`예) ${b.placeholder}`}
+                  onChange={(e) => setFill(b.key, e.target.value)}
+                  enterKeyHint="next"
+                />
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {tab === 'call' ? (
+        <>
+          <ol className="lines">
+            {lines.map((l, i) => (
+              <li key={i} className="line">
+                <span className="line__num">{i + 1}</span>
+                <div className="line__body">
+                  <span className="line__label">{LINE_LABELS[i]}</span>
+                  <p className="line__text">
+                    <ScriptText segments={segmentTemplate(l, fills, labels)} onBlankTap={focusBlank} />
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div className="inline-actions">
+            <Button size="medium" variant="weak" display="block" onClick={onCopyScript}>
+              대본 복사하기
+            </Button>
+          </div>
+
+          <section className="card card--rebuttal">
+            <h2 className="card__title">상대가 이렇게 물으면?</h2>
+            {isUnlocked ? (
+              <ul className="qa-list">
+                {scenario.rebuttals.map((r, i) => (
+                  <li key={i} className="qa">
+                    <p className="qa__q">“{fillTemplate(r.q, fills, labels)}”</p>
+                    <p className="qa__a">
+                      <ScriptText segments={segmentTemplate(r.a, fills, labels)} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <>
+                <ul className="qa-list qa-list--locked" aria-hidden>
+                  {scenario.rebuttals.map((r, i) => (
+                    <li key={i} className="qa">
+                      <p className="qa__q">“{r.q}”</p>
+                      <p className="qa__a">잠긴 답변이에요</p>
+                    </li>
+                  ))}
+                </ul>
+                <p className="card__desc">예상 질문 3개와 바로 쓸 답을 미리 보고 걸면 덜 당황해요.</p>
+                <Button size="medium" variant="weak" display="block" loading={unlocking} onClick={onUnlock}>
+                  광고 보고 예상 질문 열기
+                </Button>
+              </>
+            )}
+          </section>
+        </>
+      ) : (
+        <section className="card">
+          <div className="tone" role="radiogroup" aria-label="문자 말투">
+            {(
+              [
+                ['polite', '정중하게'],
+                ['short', '간결하게'],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={tone === v}
+                className={`tone__item ${tone === v ? 'tone__item--on' : ''}`}
+                onClick={() => setTone(v)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="bubble">
+            <ScriptText segments={segmentTemplate(scenario.sms[tone], fills, labels)} onBlankTap={focusBlank} />
+          </div>
+          <p className="card__desc">통화가 어렵다면 문자로 먼저 보내도 괜찮아요.</p>
+        </section>
+      )}
+
+      <div className="cta">
+        {tab === 'call' ? (
+          <Button size="xlarge" display="full" onClick={onReadMode}>
+            읽기 모드로 통화하기
+          </Button>
+        ) : (
+          <Button size="xlarge" display="full" onClick={onCopySms}>
+            문자 복사하기
+          </Button>
+        )}
+      </div>
+    </main>
+  );
+}

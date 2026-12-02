@@ -1,0 +1,8 @@
+[
+  { "id": "reserve", "label": "예약", "emoji": "📅" },
+  { "id": "refund", "label": "환불·취소", "emoji": "💸" },
+  { "id": "landlord", "label": "집주인", "emoji": "🏠" },
+  { "id": "work", "label": "직장", "emoji": "💼" },
+  { "id": "decline", "label": "거절", "emoji": "🙅" },
+  { "id": "public", "label": "관공서", "emoji": "🏛️" }
+]
