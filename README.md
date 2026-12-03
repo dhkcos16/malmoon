@@ -23,7 +23,7 @@ npm run deploy     # 콘솔 업로드 (API 키 필요, 사용자 PC에서)
 
 ## 출시 전 체크
 
-1. `.env.example`을 `.env.production`으로 복사하고 콘솔의 **실광고** 리워드 광고 그룹 ID를 넣은 뒤 `npm run build`
+1. `.env.production`에 실광고 리워드 광고 그룹 ID가 들어 있어요(`ait.v2.live.4036d69c7a5b432b`). 바뀌면 이 값만 고치고 `npm run build`
 2. `npm run deploy` 또는 콘솔에 `malmoon.ait` 업로드
 3. 콘솔 QR(`intoss-private://malmoon`)로 토스 앱에서 확인: 뒤로가기(첫 화면에서 종료), 광고 끝까지 보기 → 예상 질문 열림, 결과 카드 공유
 4. 앱 정보와 번들 함께 검수 요청
