@@ -43,7 +43,7 @@ export function HomePage() {
   const { bookmarks } = useBookmarks();
   const { recent } = useRecent();
   const [testResult] = useTestResult();
-  const { tickets } = useTickets();
+  const { tickets, pendingGifts, openGifts } = useTickets();
   const toast = useToast();
 
   const list = useMemo(() => searchScenarios(query, category), [query, category]);
@@ -58,16 +58,26 @@ export function HomePage() {
 
   return (
     <main className="page">
-      <header className="hero hero--home">
-        <button
-          type="button"
-          className="ticket-badge"
-          aria-label={`무료 티켓 ${tickets}장`}
-          onClick={() => toast(tickets > 0 ? `티켓 1장으로 광고 없이 예상 질문을 열 수 있어요` : '내일 다시 오면 무료 티켓 1장을 드려요')}
-        >
-          <TicketIcon size={18} />
-          <span className="ticket-badge__count">{tickets}</span>
-        </button>
+      <header className={`hero hero--home ${pendingGifts > 0 ? 'hero--gift' : ''}`}>
+        {pendingGifts > 0 ? (
+          <button type="button" className="ticket-badge ticket-badge--gift" aria-label="도착한 무료 티켓 선물 받기" onClick={openGifts}>
+            <span className="ticket-badge__gift" aria-hidden>
+              🎁
+            </span>
+            <span>선물 받기</span>
+            <span className="ticket-badge__dot" aria-hidden />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="ticket-badge"
+            aria-label={`무료 티켓 ${tickets}장`}
+            onClick={() => toast(tickets > 0 ? `티켓 1장으로 광고 없이 예상 질문을 열 수 있어요` : '내일 다시 오면 무료 티켓 1장을 드려요')}
+          >
+            <TicketIcon size={18} />
+            <span className="ticket-badge__count">{tickets}</span>
+          </button>
+        )}
         <h1 className="hero__title">어떤 전화를 해야 하나요?</h1>
         <p className="hero__sub">상황을 고르면 3줄 대본과 문자 대안을 바로 드려요.</p>
       </header>

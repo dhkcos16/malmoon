@@ -1375,3 +1375,39 @@ p {
     display: none;
   }
 }
+
+/* 도착한 선물: 진입 시 팝업 대신 홈 배지가 바뀌어요(앱인토스 검수: 진입 직후 바텀시트 금지) */
+.hero--gift .hero__title {
+  padding-right: 112px;
+}
+.ticket-badge--gift {
+  gap: 4px;
+  padding: 0 12px 0 8px;
+  background: linear-gradient(135deg, #ffc93c 0%, #ffb200 55%, #ff9500 100%);
+  color: #4a2a00;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(255, 166, 0, 0.35);
+  animation: gift-breathe 1.4s ease-in-out infinite;
+}
+.ticket-badge__gift {
+  display: inline-block;
+  font-size: 17px;
+  animation: gift-wiggle 1.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+.ticket-badge__dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f04452;
+  border: 2px solid #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket-badge--gift,
+  .ticket-badge__gift {
+    animation: none;
+  }
+}
