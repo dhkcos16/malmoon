@@ -21,7 +21,9 @@ export type MetricEvent =
   | 'share_click'
   | 'rehearsal_unlock'
   | 'test_complete'
-  | 'scenario_open';
+  | 'scenario_open'
+  | 'rehearsal_start'
+  | 'rehearsal_complete';
 
 export function logEvent(name: MetricEvent, params: Record<string, string | number | boolean> = {}) {
   try {

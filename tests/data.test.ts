@@ -55,3 +55,25 @@ describe('phobiaTest.json', () => {
     expect(resolveType(phobiaTest, ['warmup', 'text', 'firststep', 'pro', 'firststep'])).toBe('firststep');
   });
 });
+
+import { allOpponentLines, buildCallSteps } from '../src/lib/callFlow';
+
+describe('30초 모의통화', () => {
+  it('상대 대사와 내 대사가 번갈아 나오고 마무리로 끝난다', () => {
+    for (const s of scenarios) {
+      const steps = buildCallSteps(s, 1);
+      expect(steps.map((x) => x.who).join(',')).toBe('them,me,them,me,them,me,them,me');
+      const last = steps[steps.length - 1];
+      expect(last.who === 'me' && last.template).toBe(s.script.closing);
+    }
+  });
+
+  it('상대 대사에는 빈칸이 없어 미리 음성으로 만들 수 있다', () => {
+    const lines = allOpponentLines(scenarios);
+    expect(lines.length).toBeGreaterThan(80);
+    for (const l of lines) {
+      expect(l).not.toMatch(/\{/);
+      expect(l).not.toMatch(BANNED);
+    }
+  });
+});

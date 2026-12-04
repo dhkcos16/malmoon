@@ -99,7 +99,7 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
     }
     unlock(scenario.id);
     logEvent('rehearsal_unlock', { scenario_id: scenario.id, via: result });
-    toast(result === 'free' ? '이번엔 광고 없이 열어 드렸어요' : '예상 질문 3개가 열렸어요');
+    toast(result === 'free' ? '이번엔 광고 없이 열어 드렸어요' : '예상 질문과 모의통화가 열렸어요');
   };
 
   /* ---------- 읽기 모드: 통화하면서 보는 큰 글씨 ---------- */
@@ -239,6 +239,11 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                     </p>
                   </li>
                 ))}
+                <li>
+                  <Button size="medium" display="block" onClick={() => navigate(`/s/${scenario.id}/call`)}>
+                    30초 모의통화 해보기
+                  </Button>
+                </li>
               </ul>
             ) : (
               <>
@@ -250,9 +255,9 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                     </li>
                   ))}
                 </ul>
-                <p className="card__desc">예상 질문 3개와 바로 쓸 답을 미리 보고 걸면 덜 당황해요.</p>
+                <p className="card__desc">예상 질문 3개와 답, 그리고 30초 모의통화가 함께 열려요.</p>
                 <Button size="medium" variant="weak" display="block" loading={unlocking} onClick={onUnlock}>
-                  광고 보고 예상 질문 열기
+                  광고 보고 예상 질문·모의통화 열기
                 </Button>
               </>
             )}
