@@ -5,7 +5,8 @@ import { navigate } from '../lib/router';
 import { callVariants } from '../lib/callFlow';
 import type { AiScenario } from '../lib/ai';
 import { fillTemplate, segmentTemplate } from '../lib/template';
-import { RewardedAd, copyText, logEvent } from '../lib/toss';
+import { RewardedAd, copyText, haptic, logEvent } from '../lib/toss';
+import { sfx } from '../lib/voice';
 import { useBookmarks, useFills, useRecent, useUnlocked } from '../lib/useStore';
 import { ScriptText } from '../components/ScriptText';
 import { useToast } from '../components/Toast';
@@ -27,6 +28,8 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
   const [tab, setTab] = useState<Tab>('call');
   const [tone, setTone] = useState<SmsTone>('polite');
   const [unlocking, setUnlocking] = useState(false);
+  // 방금 연 경우 예상 질문이 하나씩 펼쳐지는 애니메이션을 보여 줘요.
+  const [revealed, setRevealed] = useState(false);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const adRef = useRef<RewardedAd | null>(null);
 
@@ -105,6 +108,7 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
       return;
     }
     unlock(scenario.id);
+    setRevealed(true);
     logEvent('rehearsal_unlock', { scenario_id: scenario.id, via: result });
     toast(result === 'free' ? '이번엔 광고 없이 열어 드렸어요' : '예상 질문과 모의통화가 열렸어요');
   };
@@ -115,8 +119,8 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
       return;
     }
     unlock(scenario.id);
+    setRevealed(true);
     logEvent('rehearsal_unlock', { scenario_id: scenario.id, via: 'ticket', tickets_left: tickets - 1 });
-    toast(`티켓 1장으로 열었어요. ${tickets - 1}장 남았어요`);
   };
 
   /* ---------- 읽기 모드: 통화하면서 보는 큰 글씨 ---------- */
@@ -252,7 +256,7 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
           <section className="card card--rebuttal">
             <h2 className="card__title">상대가 이렇게 물으면?</h2>
             {isUnlocked ? (
-              <ul className="qa-list">
+              <ul className={`qa-list ${revealed ? 'qa-list--reveal' : ''}`}>
                 {scenario.rebuttals.map((r, i) => (
                   <li key={i} className="qa">
                     <p className="qa__q">“{fillTemplate(r.q, fills, labels)}”</p>
@@ -263,7 +267,16 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                 ))}
                 {hasCall && (
                   <li>
-                    <Button size="medium" display="block" onClick={() => navigate(`/s/${scenario.id}/call`)}>
+                    <Button
+                      size="medium"
+                      display="block"
+                      onClick={() => {
+                        sfx.unlock();
+                        sfx.tap();
+                        haptic('tap');
+                        navigate(`/s/${scenario.id}/call`);
+                      }}
+                    >
                       모의통화 해보기
                     </Button>
                   </li>

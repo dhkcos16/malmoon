@@ -6,6 +6,7 @@ import {
   Analytics,
   Clipboard,
   Share,
+  generateHapticFeedback,
   loadFullScreenAd,
   saveBase64Data,
   showFullScreenAd,
@@ -36,6 +37,19 @@ export function logEvent(name: MetricEvent, params: Record<string, string | numb
     // 미지원 환경에서는 조용히 무시해요.
   }
   if (import.meta.env.DEV) console.info('[metric]', name, params);
+}
+
+/* ---------------- 햅틱 ---------------- */
+
+type Haptic = 'tap' | 'tickWeak' | 'softMedium' | 'success' | 'confetti';
+
+/** 토스 앱의 가벼운 진동. 토스 앱 밖이나 미지원 기기에서는 조용히 넘어가요. */
+export function haptic(type: Haptic = 'tap') {
+  try {
+    void generateHapticFeedback({ type }).catch(() => undefined);
+  } catch {
+    // 무시
+  }
 }
 
 /* ---------------- 복사 ---------------- */

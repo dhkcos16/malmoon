@@ -130,6 +130,34 @@ class Sfx {
     osc.stop(t + dur + 0.05);
   }
 
+  /** 버튼을 누를 때 부드러운 "톡" */
+  tap() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + 0.01;
+      this.tone(520, t0, 0.12, 0.09, 'sine', 880);
+      this.tone(1040, t0 + 0.03, 0.1, 0.02, 'sine');
+    } catch {
+      // 무시
+    }
+  }
+
+  /** 티켓 사용: 부드러운 "톡" + 두 음 "또잉"(사인파만, 작게) */
+  ticketUse() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + 0.01;
+      this.tone(520, t0, 0.12, 0.08, 'sine', 880);
+      this.tone(783.99, t0 + 0.08, 0.45, 0.06, 'sine');
+      this.tone(1046.5, t0 + 0.18, 0.6, 0.06, 'sine');
+      this.tone(2093, t0 + 0.18, 0.35, 0.012, 'sine');
+    } catch {
+      // 무시
+    }
+  }
+
   /**
    * 티켓 선물 효과음(게임 보상 느낌). 상자 "퐁" → 올라가는 팡파르 → 티켓마다 코인 "띠링" → 반짝임.
    * 시간은 팝업 애니메이션(티켓이 0.35초부터 0.18초 간격으로 날아듦)에 맞췄어요.

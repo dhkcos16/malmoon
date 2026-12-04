@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { applyGrant, applyTestReward, loadTickets, saveTickets, seoulDay, type Grant, type TicketState } from '../lib/tickets';
-import { logEvent } from '../lib/toss';
+import { load, save } from '../lib/storage';
+import { haptic, logEvent } from '../lib/toss';
 import { sfx } from '../lib/voice';
 
 interface TicketCtx {
@@ -9,9 +10,25 @@ interface TicketCtx {
   spendTicket: () => boolean;
   /** 전투력 테스트를 끝냈을 때 불러요. 처음 한 번만 1장을 줘요 */
   rewardTest: () => void;
+  /** 아직 열어 보지 않은 선물 수(티켓은 이미 들어와 있어요) */
+  pendingGifts: number;
+  /** 홈 배지를 눌렀을 때 선물 팝업을 열어요 */
+  openGifts: () => void;
 }
 
-const Ctx = createContext<TicketCtx>({ tickets: 0, spendTicket: () => false, rewardTest: () => undefined });
+const Ctx = createContext<TicketCtx>({
+  tickets: 0,
+  spendTicket: () => false,
+  rewardTest: () => undefined,
+  pendingGifts: 0,
+  openGifts: () => undefined,
+});
+
+const GIFTS_KEY = 'ticketGifts';
+const loadGifts = (): Grant[] => {
+  const g = load<Grant[]>(GIFTS_KEY, []);
+  return Array.isArray(g) ? g.filter((x) => x && typeof x.amount === 'number' && typeof x.kind === 'string') : [];
+};
 
 export function useTickets() {
   return useContext(Ctx);
@@ -19,26 +36,60 @@ export function useTickets() {
 
 /**
  * 앱을 열 때와 다시 앞으로 가져올 때(다음 날 이어서 쓰는 경우) 오늘 받을 티켓을 확인해요.
- * 받을 티켓이 있으면 증정 팝업을 띄워요.
+ * 앱인토스 검수 기준(진입 직후 바텀시트·팝업 금지) 때문에 접속·출석 티켓은 조용히 넣어 두고,
+ * 홈 상단 배지가 "선물 받기"로 바뀌어요. 사용자가 배지를 눌러야 증정 팝업이 열려요.
+ * 전투력 테스트 보상은 사용자가 테스트를 끝낸 직후라 바로 보여 줘요.
  */
 export function TicketProvider({ children }: { children: ReactNode }) {
   const [tickets, setTickets] = useState(() => loadTickets().count);
-  // 같은 순간에 두 가지를 받으면(예: 출석 + 테스트) 팝업을 차례로 보여 줘요.
-  const [gifts, setGifts] = useState<(Grant & { id: number })[]>([]);
+  // 열어 보지 않은 선물은 기기에 남겨 두고 차례로 보여 줘요.
   const nextId = useRef(0);
-  const gift = gifts[0] ?? null;
+  const withId = (g: Grant) => ({ ...g, id: ++nextId.current });
+  const [gifts, setGifts] = useState<(Grant & { id: number })[]>(() => loadGifts().map(withId));
+  // 'one': 테스트 보상처럼 방금 받은 선물 하나만, 'all': 배지를 눌러 쌓인 선물을 모두
+  const [showing, setShowing] = useState<false | 'one' | 'all'>(false);
+  const gift = showing ? (gifts[0] ?? null) : null;
 
-  const give = useCallback((apply: (s: TicketState) => { state: TicketState; grant: Grant | null }) => {
-    const { state, grant } = apply(loadTickets());
-    if (!grant) return;
-    saveTickets(state);
-    setTickets(state.count);
-    setGifts((q) => [...q, { ...grant, id: ++nextId.current }]);
-    logEvent('ticket_grant', { kind: grant.kind, amount: grant.amount, total: state.count });
+  const updateGifts = useCallback((fn: (q: (Grant & { id: number })[]) => (Grant & { id: number })[]) => {
+    setGifts((q) => {
+      const next = fn(q);
+      save(
+        GIFTS_KEY,
+        next.map(({ kind, amount }) => ({ kind, amount })),
+      );
+      return next;
+    });
   }, []);
 
-  const check = useCallback(() => give((s) => applyGrant(s, seoulDay())), [give]);
-  const rewardTest = useCallback(() => give(applyTestReward), [give]);
+  const give = useCallback(
+    (apply: (s: TicketState) => { state: TicketState; grant: Grant | null }, showNow: boolean) => {
+      const { state, grant } = apply(loadTickets());
+      if (!grant) return;
+      saveTickets(state);
+      setTickets(state.count);
+      if (showNow) {
+        // 사용자 행동 직후라 이 선물을 맨 앞에 두고 바로 열어요.
+        updateGifts((q) => [withId(grant), ...q]);
+        setShowing((v) => v || 'one');
+      } else {
+        updateGifts((q) => [...q, withId(grant)]);
+      }
+      logEvent('ticket_grant', { kind: grant.kind, amount: grant.amount, total: state.count });
+    },
+    [updateGifts],
+  );
+
+  const check = useCallback(() => give((s) => applyGrant(s, seoulDay()), false), [give]);
+  const rewardTest = useCallback(() => give(applyTestReward, true), [give]);
+  const openGifts = useCallback(() => setShowing('all'), []);
+  const closeGift = useCallback(() => {
+    updateGifts((q) => q.slice(1));
+    setShowing((v) => (v === 'one' ? false : v));
+  }, [updateGifts]);
+
+  useEffect(() => {
+    if (gifts.length === 0) setShowing(false);
+  }, [gifts.length]);
 
   useEffect(() => {
     check();
@@ -49,19 +100,40 @@ export function TicketProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [check]);
 
+  // 티켓을 쓰면 화면 위쪽에 "무료 티켓 1장 사용" 알림을 잠깐 띄우고 효과음을 내요(사용자가 누른 직후라 소리가 나요).
+  const [used, setUsed] = useState<{ id: number; left: number } | null>(null);
+  const usedTimer = useRef<number | undefined>(undefined);
   const spendTicket = useCallback(() => {
     const s = loadTickets();
     if (s.count <= 0) return false;
     const next = { ...s, count: s.count - 1 };
     saveTickets(next);
     setTickets(next.count);
+    sfx.unlock();
+    sfx.ticketUse();
+    haptic('success');
+    window.clearTimeout(usedTimer.current);
+    setUsed({ id: Date.now(), left: next.count });
+    usedTimer.current = window.setTimeout(() => setUsed(null), 2600);
     return true;
   }, []);
 
   return (
-    <Ctx.Provider value={{ tickets, spendTicket, rewardTest }}>
+    <Ctx.Provider value={{ tickets, spendTicket, rewardTest, pendingGifts: gifts.length, openGifts }}>
       {children}
-      {gift && <TicketGift key={gift.id} grant={gift} total={tickets} onClose={() => setGifts((q) => q.slice(1))} />}
+      {gift && <TicketGift key={gift.id} grant={gift} total={tickets} onClose={closeGift} />}
+      {used && (
+        <div key={used.id} className="ticket-used" role="status" aria-live="polite">
+          <span className="ticket-used__icon" aria-hidden>
+            <TicketIcon size={34} />
+            <span className="ticket-used__minus">-1</span>
+          </span>
+          <span className="ticket-used__body">
+            <span className="ticket-used__title">무료 티켓 1장 사용</span>
+            <span className="ticket-used__sub">{used.left > 0 ? `남은 티켓 ${used.left}장` : '티켓을 다 썼어요 · 내일 1장 더 드려요'}</span>
+          </span>
+        </div>
+      )}
     </Ctx.Provider>
   );
 }
@@ -97,6 +169,7 @@ function TicketGift({ grant, total, onClose }: { grant: Grant; total: number; on
   const open = () => {
     sfx.unlock();
     sfx.gift(grant.amount);
+    haptic('confetti');
     setOpened(true);
   };
 
