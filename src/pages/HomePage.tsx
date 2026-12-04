@@ -30,6 +30,8 @@ function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
   );
 }
 
+/** 탭할 때 버튼이 포커스를 잡지 않게 해서 웹뷰 포커스 링이 생기지 않게 해요(키보드 이동은 그대로). */
+
 export function HomePage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
