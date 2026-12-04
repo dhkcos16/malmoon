@@ -26,7 +26,8 @@ export type MetricEvent =
   | 'rehearsal_complete'
   | 'ai_open'
   | 'ai_generate'
-  | 'ai_fail';
+  | 'ai_fail'
+  | 'ticket_grant';
 
 export function logEvent(name: MetricEvent, params: Record<string, string | number | boolean> = {}) {
   try {

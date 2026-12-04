@@ -113,6 +113,55 @@ class Sfx {
       // 무시
     }
   }
+
+  /** 한 음. type·볼륨·길이를 받아 작게 울려요. */
+  private tone(freq: number, t: number, dur: number, vol: number, type: OscillatorType = 'sine', slideTo?: number) {
+    const ctx = this.ctx!;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur * 0.6);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol * 1.4, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+
+  /**
+   * 티켓 선물 효과음(게임 보상 느낌). 상자 "퐁" → 올라가는 팡파르 → 티켓마다 코인 "띠링" → 반짝임.
+   * 시간은 팝업 애니메이션(티켓이 0.35초부터 0.18초 간격으로 날아듦)에 맞췄어요.
+   */
+  gift(tickets = 1) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + 0.03;
+      // 상자 터지는 "퐁"
+      this.tone(220, t0, 0.18, 0.18, 'sine', 660);
+      this.tone(330, t0, 0.12, 0.06, 'triangle', 990);
+      // 팡파르: 도-미-솔-높은 도 (C5 E5 G5 C6)
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const t = t0 + 0.08 + i * 0.07;
+        this.tone(f, t, 0.28, 0.09, 'triangle');
+        this.tone(f * 2, t, 0.18, 0.025, 'square');
+      });
+      // 티켓마다 코인 "띠링"(B5 → E6)
+      for (let i = 0; i < Math.min(tickets, 5); i++) {
+        const t = t0 + 0.4 + i * 0.18;
+        this.tone(987.77, t, 0.09, 0.07, 'square');
+        this.tone(1318.5, t + 0.07, 0.4, 0.07, 'square');
+        this.tone(1318.5, t + 0.07, 0.5, 0.06, 'sine');
+      }
+      // 마지막 반짝임
+      const tEnd = t0 + 0.45 + Math.min(tickets, 5) * 0.18;
+      [2093, 2637, 3136, 2637, 3520].forEach((f, i) => this.tone(f, tEnd + i * 0.045, 0.25, 0.025, 'sine'));
+    } catch {
+      // 무시
+    }
+  }
 }
 
 export const sfx = new Sfx();

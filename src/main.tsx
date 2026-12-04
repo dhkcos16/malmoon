@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { TDSMobileAITProvider } from '@toss/tds-mobile-ait';
 import { App } from './App';
 import { ToastProvider } from './components/Toast';
+import { TicketProvider } from './components/Tickets';
 import { applyDeepLink } from './lib/router';
 import './styles.css';
 
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <TDSMobileAITProvider>
       <ToastProvider>
-        <App />
+        <TicketProvider>
+          <App />
+        </TicketProvider>
       </ToastProvider>
     </TDSMobileAITProvider>
   </StrictMode>,

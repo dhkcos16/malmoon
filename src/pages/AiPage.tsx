@@ -19,6 +19,7 @@ import {
 import { navigate } from '../lib/router';
 import { RewardedAd, logEvent } from '../lib/toss';
 import { useToast } from '../components/Toast';
+import { useTickets } from '../components/Tickets';
 
 const EXAMPLES = [
   '헬스장 회원권을 3개월 남기고 환불받고 싶어요',
@@ -37,6 +38,7 @@ export function AiPage({ initial }: { initial: string }) {
   // 서버의 하루 무료 AI 사용량이 다 떨어지면 이 화면에서는 더 시도하지 않게 해요.
   const [quotaHit, setQuotaHit] = useState(false);
   const adRef = useRef<RewardedAd | null>(null);
+  const { tickets, spendTicket } = useTickets();
 
   useEffect(() => {
     logEvent('ai_open', { prefilled: initial.length > 0 });
@@ -76,8 +78,10 @@ export function AiPage({ initial }: { initial: string }) {
       (s) => ({ ok: true as const, s }),
       (e: unknown) => ({ ok: false as const, e }),
     );
+    // 적립된 1회 → 무료 티켓 → 광고 순서로 써요. 티켓은 대본이 만들어졌을 때만 차감해요.
     const usedCredit = credit;
-    const adResult = usedCredit ? 'credit' : ((await adRef.current?.show()) ?? 'free');
+    const usedTicket = !usedCredit && tickets > 0;
+    const adResult = usedCredit ? 'credit' : usedTicket ? 'ticket' : ((await adRef.current?.show()) ?? 'free');
     if (adResult === 'skipped') {
       setBusy(false);
       toast('광고를 끝까지 보면 대본을 만들어 드려요');
@@ -92,6 +96,7 @@ export function AiPage({ initial }: { initial: string }) {
         setCredit(false);
         setCreditState(false);
       }
+      if (usedTicket) spendTicket();
       logEvent('ai_generate', { category: r.s.category, via: adResult, length: situation.length });
       navigate(`/s/${r.s.id}`);
       return;
@@ -115,7 +120,11 @@ export function AiPage({ initial }: { initial: string }) {
     toast('대본을 지웠어요');
   };
 
-  const ctaLabel = credit ? '대본 만들기 (광고 없이 1회)' : '광고 보고 대본 만들기';
+  const ctaLabel = credit
+    ? '대본 만들기 (광고 없이 1회)'
+    : tickets > 0
+      ? `무료 티켓으로 대본 만들기 (${tickets}장)`
+      : '광고 보고 대본 만들기';
 
   return (
     <main className="page page--with-cta">
