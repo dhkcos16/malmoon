@@ -241,7 +241,7 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                 ))}
                 <li>
                   <Button size="medium" display="block" onClick={() => navigate(`/s/${scenario.id}/call`)}>
-                    30초 모의통화 해보기
+                    모의통화 해보기
                   </Button>
                 </li>
               </ul>
@@ -255,7 +255,7 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                     </li>
                   ))}
                 </ul>
-                <p className="card__desc">예상 질문 3개와 답, 그리고 30초 모의통화가 함께 열려요.</p>
+                <p className="card__desc">예상 질문 3개와 답, 그리고 상대가 다른 모의통화 3가지가 함께 열려요.</p>
                 <Button size="medium" variant="weak" display="block" loading={unlocking} onClick={onUnlock}>
                   광고 보고 예상 질문·모의통화 열기
                 </Button>

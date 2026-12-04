@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@toss/tds-mobile';
 import { getScenario } from '../lib/data';
-import { CALL_SECONDS, buildCallSteps, type CallStep } from '../lib/callFlow';
+import { CALL_SECONDS, QUESTIONS_PER_CALL, buildCallSteps, callVariants, type CallStep } from '../lib/callFlow';
 import { goBack } from '../lib/router';
 import { segmentTemplate } from '../lib/template';
 import { logEvent } from '../lib/toss';
@@ -27,14 +27,19 @@ export function CallPage({ id }: { id: string }) {
     () => Object.fromEntries((scenario?.blanks ?? []).map((b) => [b.key, b.label])),
     [scenario],
   );
+  // 상황마다 통화 대본이 3개예요. 처음엔 무작위로 고르고, 다시 하기를 누르면 다음 대본으로 넘어가요.
+  const [firstVariant] = useState(() => Math.floor(Math.random() * 3));
+  const variantCount = scenario ? callVariants(scenario.id).length : 0;
+  const variantIdx = variantCount ? (firstVariant + attempt) % variantCount : 0;
   const steps: CallStep[] = useMemo(
-    () => (scenario ? buildCallSteps(scenario, Math.floor(Math.random() * 3) + attempt) : []),
-    [scenario, attempt],
+    () => (scenario ? buildCallSteps(scenario, variantIdx) : []),
+    [scenario, variantIdx],
   );
 
   const finish = useCallback(
     (success: boolean) => {
-      voicePlayer.stop();
+      // 성공하면 상대의 끝인사가 끝까지 들리게 둬요.
+      if (!success) voicePlayer.stop();
       const seconds = Math.min(CALL_SECONDS, Math.round((Date.now() - startedAt.current) / 1000));
       setResult({ success, seconds });
       setPhase('done');
@@ -43,7 +48,7 @@ export function CallPage({ id }: { id: string }) {
     [scenario],
   );
 
-  // 30초 타이머
+  // 제한 시간 타이머
   useEffect(() => {
     if (phase !== 'calling') return;
     const t = window.setInterval(() => {
@@ -76,7 +81,7 @@ export function CallPage({ id }: { id: string }) {
     let i = from;
     while (i < steps.length && steps[i].who === 'them') {
       const s = steps[i];
-      if (s.who === 'them') void voicePlayer.play(s.text);
+      if (s.who === 'them') void voicePlayer.play(s.voice, s.text);
       i += 1;
     }
     if (i >= steps.length) {
@@ -112,12 +117,16 @@ export function CallPage({ id }: { id: string }) {
   if (phase === 'ready') {
     return (
       <main className="page page--with-cta">
-        <p className="script-head__cat">30초 모의통화</p>
+        <p className="script-head__cat">
+          {CALL_SECONDS}초 모의통화 · 통화 {variantIdx + 1}/{variantCount}
+        </p>
         <h1 className="call__title">{scenario.title}</h1>
         <ol className="call__guide">
           <li>상대 말이 들리면 화면의 대본을 소리 내어 말해요.</li>
           <li>다 말했으면 ‘말했어요’를 눌러 다음으로 넘어가요.</li>
-          <li>예상 질문 하나가 섞여 나와요. 30초 안에 끝내 보세요.</li>
+          <li>
+            예상 질문 {QUESTIONS_PER_CALL}개가 섞여 나와요. {CALL_SECONDS}초 안에 끝내 보세요.
+          </li>
         </ol>
         <p className="card__desc">녹음은 하지 않아요. 조용한 곳이라면 소리를 켜 주세요.</p>
         <div className="cta">
@@ -148,7 +157,7 @@ export function CallPage({ id }: { id: string }) {
         </button>
         <div className="cta">
           <Button size="xlarge" display="block" onClick={retry}>
-            다시 하기
+            다른 상대와 다시 하기
           </Button>
         </div>
       </main>
@@ -159,19 +168,19 @@ export function CallPage({ id }: { id: string }) {
   return (
     <main className="page page--with-cta page--call">
       <div className={`call__timer ${remaining <= 10 ? 'call__timer--hurry' : ''}`} aria-live="off">
-        0:{String(remaining).padStart(2, '0')}
+        {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
       </div>
       <ul className="call__log">
         {shown.map((s, i) =>
           s.who === 'them' ? (
             <li key={i} className="call__them">
               <span>{s.text}</span>
-              {voiceUrl(s.text) && (
+              {voiceUrl(s.voice, s.text) && (
                 <button
                   type="button"
                   className="call__replay"
                   aria-label="다시 듣기"
-                  onClick={() => void voicePlayer.play(s.text)}
+                  onClick={() => void voicePlayer.play(s.voice, s.text)}
                 >
                   🔊
                 </button>
