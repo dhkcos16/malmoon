@@ -6,10 +6,10 @@ import { goBack } from '../lib/router';
 import { segmentTemplate } from '../lib/template';
 import { logEvent } from '../lib/toss';
 import { useFills, useUnlocked } from '../lib/useStore';
-import { voicePlayer, voiceUrl } from '../lib/voice';
+import { sfx, voicePlayer, voiceUrl } from '../lib/voice';
 import { ScriptText } from '../components/ScriptText';
 
-type Phase = 'ready' | 'calling' | 'done';
+type Phase = 'ready' | 'calling' | 'hangup' | 'done';
 
 export function CallPage({ id }: { id: string }) {
   const scenario = getScenario(id);
@@ -38,8 +38,7 @@ export function CallPage({ id }: { id: string }) {
 
   const finish = useCallback(
     (success: boolean) => {
-      // 성공하면 상대의 끝인사가 끝까지 들리게 둬요.
-      if (!success) voicePlayer.stop();
+      voicePlayer.stop();
       const seconds = Math.min(CALL_SECONDS, Math.round((Date.now() - startedAt.current) / 1000));
       setResult({ success, seconds });
       setPhase('done');
@@ -60,6 +59,13 @@ export function CallPage({ id }: { id: string }) {
   }, [phase, finish]);
 
   useEffect(() => () => voicePlayer.stop(), []);
+
+  // 결과 화면에서는 상대 목소리를 멈추고, 성공이면 작은 효과음을 내요.
+  useEffect(() => {
+    if (phase !== 'done') return;
+    voicePlayer.stop();
+    if (result?.success) sfx.success();
+  }, [phase, result]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -91,7 +97,25 @@ export function CallPage({ id }: { id: string }) {
     setStepIdx(i);
   };
 
+  // 내 마무리 뒤에는 상대 끝인사를 보여 주고, 다 들으면 결과 화면으로 넘어가요. 시간은 마무리 탭에서 멈춰요.
+  const hangUp = (from: number) => {
+    const seconds = Math.min(CALL_SECONDS, Math.round((Date.now() - startedAt.current) / 1000));
+    const byes = steps.slice(from).filter((s) => s.who === 'them');
+    setStepIdx(steps.length - 1);
+    setPhase('hangup');
+    const last = byes[byes.length - 1];
+    const wait = last && last.who === 'them' ? voicePlayer.playToEnd(last.voice, last.text) : Promise.resolve();
+    void wait
+      .then(() => new Promise((r) => window.setTimeout(r, 300)))
+      .then(() => {
+        setResult({ success: true, seconds });
+        setPhase('done');
+        logEvent('rehearsal_complete', { scenario_id: scenario.id, success: true, seconds });
+      });
+  };
+
   const start = () => {
+    sfx.unlock();
     startedAt.current = Date.now();
     setRemaining(CALL_SECONDS);
     setResult(null);
@@ -101,8 +125,10 @@ export function CallPage({ id }: { id: string }) {
   };
 
   const onSaid = () => {
-    if (stepIdx >= steps.length - 1) {
-      finish(true);
+    if (phase !== 'calling') return;
+    const rest = steps.slice(stepIdx + 1);
+    if (rest.every((s) => s.who === 'them')) {
+      hangUp(stepIdx + 1);
       return;
     }
     advanceFrom(stepIdx + 1);
@@ -141,7 +167,14 @@ export function CallPage({ id }: { id: string }) {
   if (phase === 'done' && result) {
     return (
       <main className="page page--with-cta">
-        <div className="call__result">
+        <div className={`call__result ${result.success ? 'call__result--success' : ''}`}>
+          {result.success && (
+            <div className="call__confetti" aria-hidden>
+              {Array.from({ length: 14 }, (_, i) => (
+                <span key={i} style={{ '--i': i } as React.CSSProperties} />
+              ))}
+            </div>
+          )}
           <span className="call__result-emoji" aria-hidden>
             {result.success ? '🎉' : '⏰'}
           </span>
@@ -198,8 +231,8 @@ export function CallPage({ id }: { id: string }) {
       </ul>
       <div ref={bottomRef} />
       <div className="cta">
-        <Button size="xlarge" display="block" onClick={onSaid}>
-          말했어요
+        <Button size="xlarge" display="block" onClick={onSaid} disabled={phase !== 'calling'}>
+          {phase === 'hangup' ? '통화를 마치는 중…' : '말했어요'}
         </Button>
       </div>
     </main>
