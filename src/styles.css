@@ -36,6 +36,16 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 터치로 누른 버튼에 웹뷰 기본 포커스 테두리가 남지 않게 하고, 키보드 포커스만 안쪽 테두리로 보여줘요. */
+/* TDS 기본 스타일(button:focus)이 뒤에 들어오므로 선택자를 한 단계 더 구체적으로 써요. */
+html button:focus {
+  outline: none;
+}
+html button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -118,8 +128,9 @@ p {
 .chips {
   display: flex;
   gap: 8px;
-  margin: 16px -20px 0;
-  padding: 0 20px 4px;
+  /* 가로 스크롤 영역은 세로로도 잘리기 때문에 위아래 여백을 둬요. */
+  margin: 12px -20px 0;
+  padding: 4px 20px 6px;
   overflow-x: auto;
   scrollbar-width: none;
 }
