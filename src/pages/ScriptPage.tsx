@@ -268,9 +268,21 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                   ))}
                 </ul>
                 <p className="card__desc">예상 질문 3개와 답, 그리고 상대가 다른 모의통화 3가지가 함께 열려요.</p>
-                <Button size="medium" variant="weak" display="block" loading={unlocking} onClick={onUnlock}>
-                  광고 보고 예상 질문·모의통화 열기
-                </Button>
+                <button
+                  type="button"
+                  className={`ad-cta ${unlocking ? 'ad-cta--loading' : ''}`}
+                  onClick={onUnlock}
+                  disabled={unlocking}
+                  aria-busy={unlocking}
+                >
+                  <span className="ad-cta__icon" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="12" height="12">
+                      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span className="ad-cta__label">{unlocking ? '광고 불러오는 중…' : '광고 보고 예상 질문·모의통화 열기'}</span>
+                  <span className="ad-cta__shine" aria-hidden />
+                </button>
               </>
             )}
           </section>
