@@ -3,7 +3,8 @@
  * 앱은 이 파일만 재생하므로 API 키가 번들에 들어가지 않아요.
  *
  *   ELEVENLABS_API_KEY=sk_... npx vite-node scripts/generate-voices.ts -- --list
- *   ELEVENLABS_API_KEY=sk_... ELEVENLABS_VOICE_ID=<voice_id> npx vite-node scripts/generate-voices.ts
+ *   ELEVENLABS_API_KEY=sk_... npm run voices            # 기본 목소리(Han)
+ *   ELEVENLABS_API_KEY=sk_... ELEVENLABS_VOICE_ID=<voice_id> npm run voices -- --force
  *
  * 이미 만든 문장은 건너뛰어요(--force 로 다시 생성).
  */
@@ -15,6 +16,7 @@ import { allOpponentLines } from '../src/lib/callFlow';
 import type { ScenarioScript } from '../src/types';
 
 const API = 'https://api.elevenlabs.io/v1';
+const DEFAULT_VOICE_ID = '8jHHF8rMqMlg8if2mOUe';
 const key = process.env.ELEVENLABS_API_KEY ?? process.env.LEVENLABS_API_KEY;
 const args = process.argv.slice(2);
 const root = resolve(__dirname, '..');
@@ -35,11 +37,9 @@ async function listVoices() {
 
 async function main() {
   if (args.includes('--list')) return listVoices();
-  const voiceId = process.env.ELEVENLABS_VOICE_ID;
-  if (!voiceId) {
-    console.error('ELEVENLABS_VOICE_ID 가 필요해요. --list 로 목소리 목록을 볼 수 있어요.');
-    process.exit(1);
-  }
+  // 기본 목소리: 공유 라이브러리의 'Han - Conversational'(한국어, 젊은 여성, 편안한 대화체).
+  // 다른 목소리를 쓰려면 ELEVENLABS_VOICE_ID 를 넘기고 --force 로 다시 만들어요.
+  const voiceId = process.env.ELEVENLABS_VOICE_ID || DEFAULT_VOICE_ID;
   const model = process.env.ELEVENLABS_MODEL_ID ?? 'eleven_multilingual_v2';
   const force = args.includes('--force');
   mkdirSync(outDir, { recursive: true });
