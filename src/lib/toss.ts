@@ -23,7 +23,10 @@ export type MetricEvent =
   | 'test_complete'
   | 'scenario_open'
   | 'rehearsal_start'
-  | 'rehearsal_complete';
+  | 'rehearsal_complete'
+  | 'ai_open'
+  | 'ai_generate'
+  | 'ai_fail';
 
 export function logEvent(name: MetricEvent, params: Record<string, string | number | boolean> = {}) {
   try {

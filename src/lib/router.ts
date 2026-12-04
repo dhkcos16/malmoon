@@ -8,6 +8,7 @@ export type Route =
   | { name: 'home' }
   | { name: 'script'; id: string; read: boolean }
   | { name: 'call'; id: string }
+  | { name: 'ai'; q: string }
   | { name: 'test' }
   | { name: 'result'; type: string };
 
@@ -19,6 +20,10 @@ export function parseHash(hash: string): Route {
   }
   if (parts[0] === 's' && parts[1]) {
     return { name: 'script', id: decodeURIComponent(parts[1]), read: parts[2] === 'read' };
+  }
+  if (parts[0] === 'ai') {
+    const q = new URLSearchParams(hash.split('?')[1] ?? '').get('q') ?? '';
+    return { name: 'ai', q };
   }
   if (parts[0] === 'test') return { name: 'test' };
   if (parts[0] === 'result' && parts[1]) return { name: 'result', type: parts[1] };

@@ -4,6 +4,7 @@ import { ScriptPage } from './pages/ScriptPage';
 import { TestPage } from './pages/TestPage';
 import { ResultPage } from './pages/ResultPage';
 import { CallPage } from './pages/CallPage';
+import { AiPage } from './pages/AiPage';
 
 export function App() {
   const route = useRoute();
@@ -12,6 +13,8 @@ export function App() {
       return <ScriptPage key={route.id} id={route.id} read={route.read} />;
     case 'call':
       return <CallPage key={route.id} id={route.id} />;
+    case 'ai':
+      return <AiPage initial={route.q} />;
     case 'test':
       return <TestPage />;
     case 'result':

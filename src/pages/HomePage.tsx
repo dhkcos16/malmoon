@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
+import { Button } from '@toss/tds-mobile';
 import { categories, getScenario, phobiaTest, searchScenarios } from '../lib/data';
 import { navigate } from '../lib/router';
+import { aiEnabled, isAiId } from '../lib/ai';
 import { useBookmarks, useRecent, useTestResult } from '../lib/useStore';
 import type { ScenarioScript } from '../types';
 
@@ -14,6 +16,7 @@ function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
         <span className="row__body">
           <span className="row__title">
             {s.title}
+            {isAiId(s.id) && <span className="ai-badge">AI</span>}
             {saved && (
               <span className="row__saved" aria-label="저장한 대본">
                 ★
@@ -114,6 +117,21 @@ export function HomePage() {
         </button>
       )}
 
+      {showShortcuts && aiEnabled() && (
+        <button type="button" className="test-card test-card--ai" onClick={() => navigate('/ai')}>
+          <span className="test-card__emoji" aria-hidden>
+            ✍️
+          </span>
+          <span className="test-card__body">
+            <span className="test-card__title">내 상황 직접 적기</span>
+            <span className="test-card__sub">찾는 상황이 없으면 AI가 대본을 만들어요</span>
+          </span>
+          <span className="row__chevron" aria-hidden>
+            ›
+          </span>
+        </button>
+      )}
+
       {showShortcuts && savedList.length > 0 && (
         <section className="section">
           <h2 className="section__title">저장한 대본</h2>
@@ -142,7 +160,18 @@ export function HomePage() {
           <span className="section__count">{list.length}</span>
         </h2>
         {list.length === 0 ? (
-          <p className="empty">찾는 상황이 없어요. 다른 단어로 검색해 보세요.</p>
+          <>
+            <p className="empty">
+              {aiEnabled() ? '찾는 상황이 없어요. 직접 적으면 AI가 대본을 만들어요.' : '찾는 상황이 없어요. 다른 단어로 검색해 보세요.'}
+            </p>
+            {aiEnabled() && (
+              <div className="ai-cta">
+                <Button display="block" onClick={() => navigate(`/ai?q=${encodeURIComponent(query.trim())}`)}>
+                  AI로 대본 만들기
+                </Button>
+              </div>
+            )}
+          </>
         ) : (
           <ul className="list">
             {list.map((s) => (

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@toss/tds-mobile';
 import { categoryOf, getScenario } from '../lib/data';
 import { navigate } from '../lib/router';
+import { callVariants } from '../lib/callFlow';
+import type { AiScenario } from '../lib/ai';
 import { fillTemplate, segmentTemplate } from '../lib/template';
 import { RewardedAd, copyText, logEvent } from '../lib/toss';
 import { useBookmarks, useFills, useRecent, useUnlocked } from '../lib/useStore';
@@ -58,6 +60,9 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
 
   const lines = [scenario.script.greeting, scenario.script.purpose, scenario.script.closing];
   const isUnlocked = unlocked.includes(scenario.id);
+  const aiInput = 'ai' in scenario ? (scenario as AiScenario).input : null;
+  // 모의통화 음성은 정적 대본 30종에만 있어요(AI 대본은 대본·예상 질문만).
+  const hasCall = callVariants(scenario.id).length > 0;
   const isSaved = bookmarks.includes(scenario.id);
   const emptyCount = scenario.blanks.filter((b) => !(fills[b.key] ?? '').trim()).length;
   const fullScript = lines.map((l) => fillTemplate(l, fills, labels)).join('\n');
@@ -142,7 +147,10 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
           {scenario.emoji}
         </span>
         <div className="script-head__body">
-          <p className="script-head__cat">{categoryOf(scenario.category)?.label}</p>
+          <p className="script-head__cat">
+            {categoryOf(scenario.category)?.label}
+            {aiInput !== null && <span className="ai-badge">AI가 만든 대본</span>}
+          </p>
           <h1 className="script-head__title">{scenario.title}</h1>
         </div>
         <button
@@ -158,6 +166,8 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
           {isSaved ? '★' : '☆'}
         </button>
       </header>
+
+      {aiInput !== null && <p className="ai-origin">내가 적은 상황: {aiInput}</p>}
 
       <div className="segment" role="tablist">
         <button
@@ -239,11 +249,13 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                     </p>
                   </li>
                 ))}
-                <li>
-                  <Button size="medium" display="block" onClick={() => navigate(`/s/${scenario.id}/call`)}>
-                    모의통화 해보기
-                  </Button>
-                </li>
+                {hasCall && (
+                  <li>
+                    <Button size="medium" display="block" onClick={() => navigate(`/s/${scenario.id}/call`)}>
+                      모의통화 해보기
+                    </Button>
+                  </li>
+                )}
               </ul>
             ) : (
               <>
