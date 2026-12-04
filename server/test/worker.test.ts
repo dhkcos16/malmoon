@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handle, type Env, type Generate } from '../src/index';
+import { QuotaExceeded, extractText, generateWithWorkersAI, handle, parseGenerated, type Env, type Generate } from '../src/handler';
 import { cleanSituation, sanitize, type Generated } from '../src/schema';
 
 const ORIGIN = 'https://malmoon.apps.tossmini.com';
-const env: Env = { ANTHROPIC_API_KEY: 'test', ALLOWED_ORIGINS: `${ORIGIN},https://malmoon.private-apps.tossmini.com` };
+const env: Env = { AI: {} as Ai, ALLOWED_ORIGINS: `${ORIGIN},https://malmoon.private-apps.tossmini.com` };
 
 const sample: Generated = {
   ok: true,
@@ -106,5 +106,41 @@ describe('handle', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const res = await handle(post({ situation: '헬스장 환불 받고 싶어요' }), env, async () => { throw new Error('boom'); });
     expect(res.status).toBe(502);
+  });
+});
+
+describe('Workers AI 응답 처리', () => {
+  it('여러 응답 모양에서 글자를 꺼낸다', () => {
+    expect(extractText({ response: 'a' })).toBe('a');
+    expect(extractText({ choices: [{ message: { content: 'b' } }] })).toBe('b');
+    expect(extractText({ output: [{ type: 'reasoning', content: [{ text: 'x' }] }, { type: 'message', content: [{ text: 'c' }] }] })).toBe('c');
+    expect(extractText({ response: { ok: true } })).toBe('{"ok":true}');
+  });
+
+  it('코드 블록과 설명이 붙어도 JSON을 읽는다', () => {
+    const g = parseGenerated('여기 있어요\n```json\n' + JSON.stringify(sample) + '\n```');
+    expect(g.title).toBe('헬스장 환불 요청하기');
+  });
+
+  it('거절 응답은 나머지 필드가 없어도 읽는다', () => {
+    const g = parseGenerated('{"ok":false,"reject_reason":"도와드리기 어려워요."}');
+    expect(g.ok).toBe(false);
+    expect(g.reject_reason).toBe('도와드리기 어려워요.');
+  });
+
+  it('형식이 틀리면 한 번 더 시도한다', async () => {
+    const run = vi.fn().mockResolvedValueOnce({ response: '죄송해요' }).mockResolvedValueOnce({ response: JSON.stringify(sample) });
+    const g = await generateWithWorkersAI('헬스장 환불', { ...env, AI: { run } as unknown as Ai });
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(g?.title).toBe('헬스장 환불 요청하기');
+  });
+
+  it('무료 사용량을 다 쓰면 QuotaExceeded, 응답은 429 quota', async () => {
+    const run = vi.fn().mockRejectedValue(new Error('4006: you have used up your daily free allocation of 10,000 neurons'));
+    const quotaEnv = { ...env, AI: { run } as unknown as Ai };
+    await expect(generateWithWorkersAI('헬스장 환불', quotaEnv)).rejects.toBeInstanceOf(QuotaExceeded);
+    const res = await handle(post({ situation: '헬스장 환불 받고 싶어요' }), quotaEnv);
+    expect(res.status).toBe(429);
+    expect(((await res.json()) as { error: string }).error).toBe('quota');
   });
 });

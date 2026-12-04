@@ -1,7 +1,7 @@
 /**
  * AI 맞춤 대본 (Phase 2).
- * 사용자가 적은 상황을 Cloudflare Worker(server/)로 보내 3줄 대본·예상 질문·문자 대안을 받아요.
- * API 키는 Worker에만 있고, 번들에는 Worker 주소(VITE_AI_API_URL)만 들어가요.
+ * 사용자가 적은 상황을 Cloudflare Worker(server/, Workers AI 무료 사용량)로 보내 3줄 대본·예상 질문·문자 대안을 받아요.
+ * 번들에는 Worker 주소(VITE_AI_API_URL)만 들어가요. 하루 무료 사용량을 다 쓰면 서버가 quota 오류를 돌려줘요.
  * 주소가 비어 있으면 AI 기능 입구가 보이지 않아 기존 빌드와 똑같이 동작해요.
  */
 import { KEYS, load, save } from './storage';
@@ -86,7 +86,7 @@ export class AiError extends Error {
   constructor(
     message: string,
     /** rejected: 상황이 대본 대상이 아님(광고 적립 안 함), 나머지는 다시 시도 가능 */
-    public readonly code: 'rejected' | 'bad_request' | 'rate_limited' | 'failed',
+    public readonly code: 'rejected' | 'bad_request' | 'rate_limited' | 'quota' | 'failed',
   ) {
     super(message);
   }
@@ -123,7 +123,7 @@ export async function requestAiScript(situation: string, timeoutMs = 30_000): Pr
   }
   if (!res.ok || !body.script) {
     const code =
-      body.error === 'rejected' || body.error === 'bad_request'
+      body.error === 'rejected' || body.error === 'bad_request' || body.error === 'quota'
         ? body.error
         : res.status === 429
           ? 'rate_limited'

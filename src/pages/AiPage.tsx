@@ -34,6 +34,8 @@ export function AiPage({ initial }: { initial: string }) {
   const [saved, setSaved] = useState<AiScenario[]>(() => loadAiScripts());
   const [left, setLeft] = useState(() => remainingToday());
   const [credit, setCreditState] = useState(() => hasCredit());
+  // 서버의 하루 무료 AI 사용량이 다 떨어지면 이 화면에서는 더 시도하지 않게 해요.
+  const [quotaHit, setQuotaHit] = useState(false);
   const adRef = useRef<RewardedAd | null>(null);
 
   useEffect(() => {
@@ -96,6 +98,7 @@ export function AiPage({ initial }: { initial: string }) {
     }
     const err = r.e instanceof AiError ? r.e : new AiError('대본을 만들지 못했어요. 잠시 뒤에 다시 해 주세요.', 'failed');
     logEvent('ai_fail', { code: err.code, via: adResult });
+    if (err.code === 'quota') setQuotaHit(true);
     // 광고를 끝까지 봤는데 못 만들었으면 다음 한 번은 광고 없이 만들어요.
     if (adResult === 'rewarded') {
       setCredit(true);
@@ -174,6 +177,12 @@ export function AiPage({ initial }: { initial: string }) {
         </section>
       )}
 
+      {quotaHit && (
+        <p className="ai-quota" role="status">
+          오늘 준비한 무료 AI 사용량을 다 썼어요. 내일 오전 9시부터 다시 만들 수 있어요. 그동안은 홈의 대본 30종을 써 보세요.
+        </p>
+      )}
+
       <p className="ai-note">
         적은 내용은 대본을 만들 때만 AI 서버로 보내고 저장하지 않아요. 주민등록번호·계좌번호 같은 개인정보는 적지 마세요.
         AI가 만든 대본이니 통화 전에 한 번 확인해 주세요.
@@ -183,7 +192,7 @@ export function AiPage({ initial }: { initial: string }) {
         <p className="cta__meta">
           {busy ? '대본을 쓰고 있어요. 10초쯤 걸려요' : `오늘 ${left}/${DAILY_LIMIT}번 남았어요`}
         </p>
-        <Button size="xlarge" display="block" loading={busy} disabled={tooShort || left <= 0} onClick={onGenerate}>
+        <Button size="xlarge" display="block" loading={busy} disabled={tooShort || left <= 0 || quotaHit} onClick={onGenerate}>
           {ctaLabel}
         </Button>
       </div>

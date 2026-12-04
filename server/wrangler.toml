@@ -1,5 +1,5 @@
 # 말문트기 AI 맞춤 대본 서버 (Cloudflare Workers 무료 플랜)
-# 배포: npx wrangler login → npx wrangler secret put ANTHROPIC_API_KEY → npm run deploy
+# 배포: CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID 설정 후 npm run deploy (API 키 비밀값 필요 없음)
 name = "malmoon-ai"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
@@ -8,7 +8,11 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 # 미니앱 Origin (SDK 3.1+). 실서비스 / 콘솔 QR 테스트 / 로컬 개발 서버
 ALLOWED_ORIGINS = "https://malmoon.apps.tossmini.com,https://malmoon.private-apps.tossmini.com,http://localhost:5173"
-MODEL = "claude-haiku-5-5"
+# Workers AI 모델. 하루 무료 10,000 뉴런 안에서만 돌아요(무료 플랜은 넘으면 과금 대신 실패).
+MODEL = "@cf/openai/gpt-oss-120b"
+
+[ai]
+binding = "AI"
 
 # 같은 IP에서 1분에 3번까지
 [[ratelimits]]
@@ -16,7 +20,7 @@ name = "PER_CLIENT"
 namespace_id = "1001"
 simple = { limit = 3, period = 60 }
 
-# 서버 전체로 1분에 30번까지 (비용 폭주 방지. 최종 상한은 Anthropic 콘솔의 월 지출 한도)
+# 서버 전체로 1분에 30번까지 (하루 무료 사용량이 한꺼번에 소진되지 않게)
 [[ratelimits]]
 name = "GLOBAL"
 namespace_id = "1002"
