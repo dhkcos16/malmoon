@@ -845,3 +845,127 @@ p {
     display: none;
   }
 }
+
+/* ---------- AI 맞춤 대본 ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.test-card--ai {
+  margin-top: 12px;
+  background: var(--grey100);
+}
+.ai-cta {
+  margin: -12px 0 8px;
+}
+.ai-input {
+  position: relative;
+  display: block;
+  margin-top: 4px;
+  border-radius: var(--radius);
+  background: var(--grey100);
+}
+.ai-input:focus-within {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.ai-input__field {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 16px 16px 32px;
+  border: 0;
+  background: transparent;
+  color: var(--grey900);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+.ai-input__field::placeholder {
+  color: var(--grey500);
+}
+.ai-input__count {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  font-size: 13px;
+  color: var(--grey500);
+}
+.ai-hint {
+  margin: 10px 2px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--grey600);
+}
+.ai-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+.ai-example {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--blue-weak);
+  color: var(--blue-dark);
+  font-size: 15px;
+  text-align: left;
+}
+.ai-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-row .row {
+  flex: 1;
+  min-width: 0;
+}
+.ai-row .row__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-row__delete {
+  flex: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--grey500);
+  font-size: 14px;
+}
+.ai-note {
+  margin-top: 28px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--grey500);
+}
+.cta__meta {
+  margin-bottom: 8px !important;
+  text-align: center;
+  font-size: 14px;
+  color: var(--grey600);
+}
+.ai-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--blue-weak);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.ai-origin {
+  margin: -4px 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--grey50);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--grey600);
+}

@@ -32,7 +32,7 @@ export function CallPage({ id }: { id: string }) {
   const variantCount = scenario ? callVariants(scenario.id).length : 0;
   const variantIdx = variantCount ? (firstVariant + attempt) % variantCount : 0;
   const steps: CallStep[] = useMemo(
-    () => (scenario ? buildCallSteps(scenario, variantIdx) : []),
+    () => (scenario && variantCount ? buildCallSteps(scenario, variantIdx) : []),
     [scenario, variantIdx],
   );
 
@@ -71,7 +71,8 @@ export function CallPage({ id }: { id: string }) {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [stepIdx, phase]);
 
-  if (!scenario || !unlocked.includes(scenario.id)) {
+  // AI로 만든 대본처럼 모의통화 음성이 없는 대본은 열지 않아요.
+  if (!scenario || !unlocked.includes(scenario.id) || variantCount === 0) {
     return (
       <main className="page">
         <p className="empty">대본 화면에서 모의통화를 먼저 열어 주세요.</p>
