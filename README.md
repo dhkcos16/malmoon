@@ -16,7 +16,8 @@
 - 홈의 '내 상황 직접 적기' 또는 검색 결과가 없을 때 'AI로 대본 만들기' → 상황 입력 → 보상형 광고 → AI 대본
 - 광고를 보는 동안 생성 요청을 같이 보내 기다림을 줄이고, 광고를 끝까지 봤는데 실패하면 다음 1회는 광고 없이 만들어요
 - AI 대본은 기기에만 저장(최대 20개), 예상 질문은 바로 열리고 모의통화(음성)는 정적 대본 30종에만 있어요
-- 서버는 `server/`(Cloudflare Worker + Claude Haiku). `VITE_AI_API_URL`이 비어 있으면 AI 입구가 숨겨져 기존 빌드와 같아요
+- 서버는 `server/`(Cloudflare Worker + Workers AI 무료 사용량, 하루 40~60회). 다 쓰면 과금 없이 실패하고 앱이 내일 다시 안내를 보여 줘요
+- `VITE_AI_API_URL`이 비어 있으면 AI 입구가 숨겨져 기존 빌드와 같아요
 - 배포 방법은 [server/README.md](server/README.md)
 
 ## 개발

@@ -969,3 +969,13 @@ p {
   line-height: 1.5;
   color: var(--grey600);
 }
+
+.ai-quota {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--orange-weak);
+  color: var(--grey800);
+  font-size: 14px;
+  line-height: 1.6;
+}

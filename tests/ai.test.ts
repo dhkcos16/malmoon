@@ -36,6 +36,11 @@ describe('requestAiScript', () => {
     await expect(requestAiScript('친구인 척 전화하고 싶어')).rejects.toMatchObject({ code: 'rejected', message: '남을 속이는 연락은 도와드릴 수 없어요.' });
   });
 
+  it('무료 사용량 소진은 quota 코드와 서버 안내 문구', async () => {
+    vi.stubGlobal('fetch', reply(429, { error: 'quota', message: '오늘 준비한 무료 AI 사용량을 다 썼어요. 내일 오전 9시부터 다시 만들 수 있어요.' }));
+    await expect(requestAiScript('헬스장 환불 받고 싶어요')).rejects.toMatchObject({ code: 'quota', message: expect.stringContaining('내일 오전 9시') });
+  });
+
   it('429는 rate_limited, 네트워크 오류는 failed', async () => {
     vi.stubGlobal('fetch', reply(429, { error: 'busy', message: '지금 요청이 많아요.' }));
     await expect(requestAiScript('헬스장 환불 받고 싶어요')).rejects.toMatchObject({ code: 'rate_limited' });
