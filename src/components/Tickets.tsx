@@ -100,12 +100,20 @@ export function TicketProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [check]);
 
+  // 티켓을 쓰면 화면 위쪽에 "무료 티켓 1장 사용" 알림을 잠깐 띄우고 효과음을 내요(사용자가 누른 직후라 소리가 나요).
+  const [used, setUsed] = useState<{ id: number; left: number } | null>(null);
+  const usedTimer = useRef<number | undefined>(undefined);
   const spendTicket = useCallback(() => {
     const s = loadTickets();
     if (s.count <= 0) return false;
     const next = { ...s, count: s.count - 1 };
     saveTickets(next);
     setTickets(next.count);
+    sfx.unlock();
+    sfx.ticketUse();
+    window.clearTimeout(usedTimer.current);
+    setUsed({ id: Date.now(), left: next.count });
+    usedTimer.current = window.setTimeout(() => setUsed(null), 2600);
     return true;
   }, []);
 
@@ -113,6 +121,18 @@ export function TicketProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ tickets, spendTicket, rewardTest, pendingGifts: gifts.length, openGifts }}>
       {children}
       {gift && <TicketGift key={gift.id} grant={gift} total={tickets} onClose={closeGift} />}
+      {used && (
+        <div key={used.id} className="ticket-used" role="status" aria-live="polite">
+          <span className="ticket-used__icon" aria-hidden>
+            <TicketIcon size={34} />
+            <span className="ticket-used__minus">-1</span>
+          </span>
+          <span className="ticket-used__body">
+            <span className="ticket-used__title">무료 티켓 1장 사용</span>
+            <span className="ticket-used__sub">{used.left > 0 ? `남은 티켓 ${used.left}장` : '티켓을 다 썼어요 · 내일 1장 더 드려요'}</span>
+          </span>
+        </div>
+      )}
     </Ctx.Provider>
   );
 }

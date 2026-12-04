@@ -130,6 +130,21 @@ class Sfx {
     osc.stop(t + dur + 0.05);
   }
 
+  /** 티켓 사용: 펀치 "딸깍" + 올라가는 두 음 "띠링" */
+  ticketUse() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + 0.02;
+      this.tone(1800, t0, 0.05, 0.08, 'square', 600);
+      this.tone(783.99, t0 + 0.06, 0.16, 0.08, 'triangle');
+      this.tone(1046.5, t0 + 0.14, 0.4, 0.08, 'triangle');
+      this.tone(2093, t0 + 0.14, 0.3, 0.02, 'sine');
+    } catch {
+      // 무시
+    }
+  }
+
   /**
    * 티켓 선물 효과음(게임 보상 느낌). 상자 "퐁" → 올라가는 팡파르 → 티켓마다 코인 "띠링" → 반짝임.
    * 시간은 팝업 애니메이션(티켓이 0.35초부터 0.18초 간격으로 날아듦)에 맞췄어요.
