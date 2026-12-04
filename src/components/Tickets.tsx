@@ -46,7 +46,8 @@ export function TicketProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(0);
   const withId = (g: Grant) => ({ ...g, id: ++nextId.current });
   const [gifts, setGifts] = useState<(Grant & { id: number })[]>(() => loadGifts().map(withId));
-  const [showing, setShowing] = useState(false);
+  // 'one': 테스트 보상처럼 방금 받은 선물 하나만, 'all': 배지를 눌러 쌓인 선물을 모두
+  const [showing, setShowing] = useState<false | 'one' | 'all'>(false);
   const gift = showing ? (gifts[0] ?? null) : null;
 
   const updateGifts = useCallback((fn: (q: (Grant & { id: number })[]) => (Grant & { id: number })[]) => {
@@ -69,7 +70,7 @@ export function TicketProvider({ children }: { children: ReactNode }) {
       if (showNow) {
         // 사용자 행동 직후라 이 선물을 맨 앞에 두고 바로 열어요.
         updateGifts((q) => [withId(grant), ...q]);
-        setShowing(true);
+        setShowing((v) => v || 'one');
       } else {
         updateGifts((q) => [...q, withId(grant)]);
       }
@@ -80,14 +81,15 @@ export function TicketProvider({ children }: { children: ReactNode }) {
 
   const check = useCallback(() => give((s) => applyGrant(s, seoulDay()), false), [give]);
   const rewardTest = useCallback(() => give(applyTestReward, true), [give]);
-  const openGifts = useCallback(() => setShowing(true), []);
+  const openGifts = useCallback(() => setShowing('all'), []);
   const closeGift = useCallback(() => {
-    updateGifts((q) => {
-      const next = q.slice(1);
-      if (next.length === 0) setShowing(false);
-      return next;
-    });
+    updateGifts((q) => q.slice(1));
+    setShowing((v) => (v === 'one' ? false : v));
   }, [updateGifts]);
+
+  useEffect(() => {
+    if (gifts.length === 0) setShowing(false);
+  }, [gifts.length]);
 
   useEffect(() => {
     check();

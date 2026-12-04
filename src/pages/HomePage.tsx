@@ -6,6 +6,7 @@ import { aiEnabled, isAiId } from '../lib/ai';
 import { useBookmarks, useRecent, useTestResult } from '../lib/useStore';
 import type { ScenarioScript } from '../types';
 import { TicketIcon, useTickets } from '../components/Tickets';
+import { loadTickets } from '../lib/tickets';
 import { useToast } from '../components/Toast';
 
 function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
@@ -55,6 +56,9 @@ export function HomePage() {
     .filter((s): s is ScenarioScript => !!s)
     .slice(0, 3);
   const myType = testResult ? phobiaTest.types[testResult] : null;
+  // 테스트를 아직 안 했으면 첫 화면에서 '처음이라면 여기부터' 안내를 크게 보여 줘요(자동 팝업 없이 화면 안에서).
+  const showOnboarding = showShortcuts && !myType;
+  const testTicketLeft = !loadTickets().testRewarded;
 
   return (
     <main className="page">
@@ -81,6 +85,44 @@ export function HomePage() {
         <h1 className="hero__title">어떤 전화를 해야 하나요?</h1>
         <p className="hero__sub">상황을 고르면 3줄 대본과 문자 대안을 바로 드려요.</p>
       </header>
+
+      {showOnboarding && (
+        <section className="onboard" aria-labelledby="onboard-title">
+          <button type="button" className="onboard__card" onClick={() => navigate('/test')}>
+            <span className="onboard__eyebrow">처음이라면 여기부터 👋</span>
+            <span id="onboard-title" className="onboard__title">
+              내 통화 전투력부터
+              <br />
+              알아볼까요?
+            </span>
+            <span className="onboard__sub">5문항 · 1분이면 내 통화 유형과 결과 카드를 받아요</span>
+            <span className="onboard__row">
+              <span className="onboard__start">
+                테스트 시작하기 <span aria-hidden>›</span>
+              </span>
+              {testTicketLeft && (
+                <span className="onboard__reward">
+                  <TicketIcon size={16} /> 끝내면 티켓 +1
+                </span>
+              )}
+            </span>
+            <span className="onboard__emoji" aria-hidden>
+              ⚡
+            </span>
+          </button>
+          <ol className="onboard__steps" aria-label="말문트기 사용 순서">
+            <li className="onboard__step onboard__step--on">
+              <span className="onboard__num">1</span>전투력 테스트
+            </li>
+            <li className="onboard__step">
+              <span className="onboard__num">2</span>상황별 대본
+            </li>
+            <li className="onboard__step">
+              <span className="onboard__num">3</span>모의통화 연습
+            </li>
+          </ol>
+        </section>
+      )}
 
       <div className="search">
         <span className="search__icon" aria-hidden>
@@ -121,7 +163,7 @@ export function HomePage() {
         ))}
       </div>
 
-      {showShortcuts && (
+      {showShortcuts && !showOnboarding && (
         <button
           type="button"
           className="test-card"
