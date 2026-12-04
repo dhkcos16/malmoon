@@ -979,3 +979,97 @@ p {
   font-size: 14px;
   line-height: 1.6;
 }
+
+/*
+ * 보상형 광고 버튼: 잠긴 카드 안에서 가장 먼저 눈에 들어오도록 토스 블루 그라데이션 + 빛 지나가는 효과.
+ * '광고 보고' 문구로 광고임을 분명히 보여 줘요. 움직임 줄이기 설정이면 효과를 꺼요.
+ */
+.ad-cta {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 12px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #4593fc 0%, var(--blue) 45%, var(--blue-dark) 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.2px;
+  box-shadow: 0 6px 16px rgba(49, 130, 246, 0.32);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  animation: ad-cta-breathe 2.6s ease-in-out infinite;
+}
+.ad-cta:active {
+  transform: scale(0.98);
+  filter: brightness(0.94);
+  box-shadow: 0 3px 8px rgba(49, 130, 246, 0.28);
+}
+.ad-cta:disabled {
+  cursor: default;
+  animation: none;
+  filter: saturate(0.85);
+}
+.ad-cta__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding-left: 2px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--blue);
+}
+.ad-cta__label {
+  position: relative;
+  text-align: center;
+}
+.ad-cta__shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: ad-cta-shine 3.2s ease-in-out infinite;
+  animation-delay: 0.8s;
+}
+.ad-cta--loading .ad-cta__shine {
+  display: none;
+}
+@keyframes ad-cta-shine {
+  0% {
+    left: -60%;
+  }
+  45%,
+  100% {
+    left: 130%;
+  }
+}
+@keyframes ad-cta-breathe {
+  0%,
+  100% {
+    box-shadow: 0 6px 16px rgba(49, 130, 246, 0.32);
+  }
+  50% {
+    box-shadow: 0 8px 22px rgba(49, 130, 246, 0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-cta,
+  .ad-cta__shine {
+    animation: none;
+  }
+  .ad-cta__shine {
+    display: none;
+  }
+}
