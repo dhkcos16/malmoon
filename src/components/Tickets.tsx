@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { applyGrant, applyTestReward, loadTickets, saveTickets, seoulDay, type Grant, type TicketState } from '../lib/tickets';
 import { load, save } from '../lib/storage';
-import { logEvent } from '../lib/toss';
+import { haptic, logEvent } from '../lib/toss';
 import { sfx } from '../lib/voice';
 
 interface TicketCtx {
@@ -111,6 +111,7 @@ export function TicketProvider({ children }: { children: ReactNode }) {
     setTickets(next.count);
     sfx.unlock();
     sfx.ticketUse();
+    haptic('success');
     window.clearTimeout(usedTimer.current);
     setUsed({ id: Date.now(), left: next.count });
     usedTimer.current = window.setTimeout(() => setUsed(null), 2600);
@@ -168,6 +169,7 @@ function TicketGift({ grant, total, onClose }: { grant: Grant; total: number; on
   const open = () => {
     sfx.unlock();
     sfx.gift(grant.amount);
+    haptic('confetti');
     setOpened(true);
   };
 

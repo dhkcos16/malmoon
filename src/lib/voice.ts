@@ -130,16 +130,29 @@ class Sfx {
     osc.stop(t + dur + 0.05);
   }
 
-  /** 티켓 사용: 펀치 "딸깍" + 올라가는 두 음 "띠링" */
+  /** 버튼을 누를 때 부드러운 "톡" */
+  tap() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + 0.01;
+      this.tone(520, t0, 0.12, 0.09, 'sine', 880);
+      this.tone(1040, t0 + 0.03, 0.1, 0.02, 'sine');
+    } catch {
+      // 무시
+    }
+  }
+
+  /** 티켓 사용: 부드러운 "톡" + 두 음 "또잉"(사인파만, 작게) */
   ticketUse() {
     const ctx = this.ctx;
     if (!ctx) return;
     try {
-      const t0 = ctx.currentTime + 0.02;
-      this.tone(1800, t0, 0.05, 0.08, 'square', 600);
-      this.tone(783.99, t0 + 0.06, 0.16, 0.08, 'triangle');
-      this.tone(1046.5, t0 + 0.14, 0.4, 0.08, 'triangle');
-      this.tone(2093, t0 + 0.14, 0.3, 0.02, 'sine');
+      const t0 = ctx.currentTime + 0.01;
+      this.tone(520, t0, 0.12, 0.08, 'sine', 880);
+      this.tone(783.99, t0 + 0.08, 0.45, 0.06, 'sine');
+      this.tone(1046.5, t0 + 0.18, 0.6, 0.06, 'sine');
+      this.tone(2093, t0 + 0.18, 0.35, 0.012, 'sine');
     } catch {
       // 무시
     }

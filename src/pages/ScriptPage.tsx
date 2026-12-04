@@ -5,7 +5,8 @@ import { navigate } from '../lib/router';
 import { callVariants } from '../lib/callFlow';
 import type { AiScenario } from '../lib/ai';
 import { fillTemplate, segmentTemplate } from '../lib/template';
-import { RewardedAd, copyText, logEvent } from '../lib/toss';
+import { RewardedAd, copyText, haptic, logEvent } from '../lib/toss';
+import { sfx } from '../lib/voice';
 import { useBookmarks, useFills, useRecent, useUnlocked } from '../lib/useStore';
 import { ScriptText } from '../components/ScriptText';
 import { useToast } from '../components/Toast';
@@ -266,7 +267,16 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                 ))}
                 {hasCall && (
                   <li>
-                    <Button size="medium" display="block" onClick={() => navigate(`/s/${scenario.id}/call`)}>
+                    <Button
+                      size="medium"
+                      display="block"
+                      onClick={() => {
+                        sfx.unlock();
+                        sfx.tap();
+                        haptic('tap');
+                        navigate(`/s/${scenario.id}/call`);
+                      }}
+                    >
                       모의통화 해보기
                     </Button>
                   </li>

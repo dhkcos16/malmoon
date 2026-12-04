@@ -4,7 +4,7 @@ import { getScenario } from '../lib/data';
 import { CALL_SECONDS, QUESTIONS_PER_CALL, buildCallSteps, callVariants, type CallStep } from '../lib/callFlow';
 import { goBack } from '../lib/router';
 import { segmentTemplate } from '../lib/template';
-import { logEvent } from '../lib/toss';
+import { logEvent, haptic } from '../lib/toss';
 import { useFills, useUnlocked } from '../lib/useStore';
 import { sfx, voicePlayer, voiceUrl } from '../lib/voice';
 import { ScriptText } from '../components/ScriptText';
@@ -117,6 +117,8 @@ export function CallPage({ id }: { id: string }) {
 
   const start = () => {
     sfx.unlock();
+    sfx.tap();
+    haptic('tap');
     startedAt.current = Date.now();
     setRemaining(CALL_SECONDS);
     setResult(null);
