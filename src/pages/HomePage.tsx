@@ -31,7 +31,6 @@ function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
 }
 
 /** 탭할 때 버튼이 포커스를 잡지 않게 해서 웹뷰 포커스 링이 생기지 않게 해요(키보드 이동은 그대로). */
-const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
 
 export function HomePage() {
   const [query, setQuery] = useState('');
@@ -76,7 +75,6 @@ export function HomePage() {
         <button
           type="button"
           role="tab"
-          onMouseDown={keepFocus}
           aria-selected={category === null}
           className={`chip ${category === null ? 'chip--on' : ''}`}
           onClick={() => setCategory(null)}
@@ -88,7 +86,6 @@ export function HomePage() {
             key={c.id}
             type="button"
             role="tab"
-          onMouseDown={keepFocus}
             aria-selected={category === c.id}
             className={`chip ${category === c.id ? 'chip--on' : ''}`}
             onClick={() => setCategory(category === c.id ? null : c.id)}

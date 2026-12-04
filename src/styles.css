@@ -36,20 +36,18 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* 터치로 누른 버튼에 웹뷰 기본 포커스 테두리가 남지 않게 하고, 키보드 포커스만 안쪽 테두리로 보여줘요. */
 /*
- * 안드로이드 웹뷰는 탭한 버튼에도 주황색 포커스 링(-webkit-focus-ring-color, 바깥 5px)을 그려요.
+ * 안드로이드 웹뷰는 탭한 버튼에 기본 주황 포커스 링(-webkit-focus-ring-color, 바깥 5px)을 그려요.
+ * 바깥으로 나가는 링은 가로 스크롤 영역(칩 줄)에서 위쪽이 잘려서, 기본 링은 끄고
+ * 같은 주황색을 안쪽 그림자로 직접 그려요. 안쪽이라 어디서도 잘리지 않고 모서리 라운드도 따라가요.
  * TDS 기본 스타일이나 토스 앱이 넣는 스타일보다 뒤에 와도 이기도록 !important를 써요.
- * 키보드 포커스는 바깥으로 나가지 않는 안쪽 그림자로만 보여줘서 스크롤 영역에서 잘리지 않아요.
  */
 html button:focus,
 html button:focus-visible,
 html [role='tab']:focus,
 html [role='radio']:focus {
   outline: none !important;
-}
-html button:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--blue);
+  box-shadow: inset 0 0 0 2px var(--orange) !important;
 }
 
 button {
