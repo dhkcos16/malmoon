@@ -9,6 +9,7 @@ import { RewardedAd, copyText, logEvent } from '../lib/toss';
 import { useBookmarks, useFills, useRecent, useUnlocked } from '../lib/useStore';
 import { ScriptText } from '../components/ScriptText';
 import { useToast } from '../components/Toast';
+import { TicketIcon, useTickets } from '../components/Tickets';
 
 type Tab = 'call' | 'sms';
 type SmsTone = 'polite' | 'short';
@@ -22,6 +23,7 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
   const { bookmarks, toggleBookmark } = useBookmarks();
   const { pushRecent } = useRecent();
   const { unlocked, unlock } = useUnlocked();
+  const { tickets, spendTicket } = useTickets();
   const [tab, setTab] = useState<Tab>('call');
   const [tone, setTone] = useState<SmsTone>('polite');
   const [unlocking, setUnlocking] = useState(false);
@@ -105,6 +107,16 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
     unlock(scenario.id);
     logEvent('rehearsal_unlock', { scenario_id: scenario.id, via: result });
     toast(result === 'free' ? '이번엔 광고 없이 열어 드렸어요' : '예상 질문과 모의통화가 열렸어요');
+  };
+
+  const onTicketUnlock = () => {
+    if (!spendTicket()) {
+      toast('티켓을 다 썼어요. 광고를 보고 열 수 있어요');
+      return;
+    }
+    unlock(scenario.id);
+    logEvent('rehearsal_unlock', { scenario_id: scenario.id, via: 'ticket', tickets_left: tickets - 1 });
+    toast(`티켓 1장으로 열었어요. ${tickets - 1}장 남았어요`);
   };
 
   /* ---------- 읽기 모드: 통화하면서 보는 큰 글씨 ---------- */
@@ -268,21 +280,37 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
                   ))}
                 </ul>
                 <p className="card__desc">예상 질문 3개와 답, 그리고 상대가 다른 모의통화 3가지가 함께 열려요.</p>
-                <button
-                  type="button"
-                  className={`ad-cta ${unlocking ? 'ad-cta--loading' : ''}`}
-                  onClick={onUnlock}
-                  disabled={unlocking}
-                  aria-busy={unlocking}
-                >
-                  <span className="ad-cta__icon" aria-hidden>
-                    <svg viewBox="0 0 24 24" width="12" height="12">
-                      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" />
-                    </svg>
-                  </span>
-                  <span className="ad-cta__label">{unlocking ? '광고 불러오는 중…' : '광고 보고 예상 질문·모의통화 열기'}</span>
-                  <span className="ad-cta__shine" aria-hidden />
-                </button>
+                {tickets > 0 ? (
+                  <>
+                    <button type="button" className="ticket-cta" onClick={onTicketUnlock}>
+                      <TicketIcon size={26} />
+                      <span className="ticket-cta__label">무료 티켓으로 열기</span>
+                      <span className="ticket-cta__count">{tickets}장</span>
+                    </button>
+                    <button type="button" className="text-btn ticket-alt" onClick={onUnlock} disabled={unlocking}>
+                      {unlocking ? '광고 불러오는 중…' : '티켓 아끼고 광고 보고 열기'}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className={`ad-cta ${unlocking ? 'ad-cta--loading' : ''}`}
+                      onClick={onUnlock}
+                      disabled={unlocking}
+                      aria-busy={unlocking}
+                    >
+                      <span className="ad-cta__icon" aria-hidden>
+                        <svg viewBox="0 0 24 24" width="12" height="12">
+                          <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" />
+                        </svg>
+                      </span>
+                      <span className="ad-cta__label">{unlocking ? '광고 불러오는 중…' : '광고 보고 예상 질문·모의통화 열기'}</span>
+                      <span className="ad-cta__shine" aria-hidden />
+                    </button>
+                    <p className="ticket-hint">내일 다시 오면 무료 티켓 1장을 드려요</p>
+                  </>
+                )}
               </>
             )}
           </section>

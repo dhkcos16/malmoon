@@ -5,6 +5,8 @@ import { navigate } from '../lib/router';
 import { aiEnabled, isAiId } from '../lib/ai';
 import { useBookmarks, useRecent, useTestResult } from '../lib/useStore';
 import type { ScenarioScript } from '../types';
+import { TicketIcon, useTickets } from '../components/Tickets';
+import { useToast } from '../components/Toast';
 
 function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
   return (
@@ -41,6 +43,8 @@ export function HomePage() {
   const { bookmarks } = useBookmarks();
   const { recent } = useRecent();
   const [testResult] = useTestResult();
+  const { tickets } = useTickets();
+  const toast = useToast();
 
   const list = useMemo(() => searchScenarios(query, category), [query, category]);
   const showShortcuts = !query && !category;
@@ -54,7 +58,16 @@ export function HomePage() {
 
   return (
     <main className="page">
-      <header className="hero">
+      <header className="hero hero--home">
+        <button
+          type="button"
+          className="ticket-badge"
+          aria-label={`무료 티켓 ${tickets}장`}
+          onClick={() => toast(tickets > 0 ? `티켓 1장으로 광고 없이 예상 질문을 열 수 있어요` : '내일 다시 오면 무료 티켓 1장을 드려요')}
+        >
+          <TicketIcon size={18} />
+          <span className="ticket-badge__count">{tickets}</span>
+        </button>
         <h1 className="hero__title">어떤 전화를 해야 하나요?</h1>
         <p className="hero__sub">상황을 고르면 3줄 대본과 문자 대안을 바로 드려요.</p>
       </header>
