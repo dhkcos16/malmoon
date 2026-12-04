@@ -671,3 +671,116 @@ p {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+/* ---------- 30초 모의통화 ---------- */
+.call__title {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.call__guide {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+  counter-reset: guide;
+}
+.call__guide li {
+  counter-increment: guide;
+  display: flex;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--grey800);
+}
+.call__guide li::before {
+  content: counter(guide);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--blue-weak);
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.call__timer {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -20px -20px 8px;
+  padding: 14px 20px;
+  background: rgba(255, 255, 255, 0.96);
+  text-align: center;
+  font-size: 32px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--grey900);
+}
+.call__timer--hurry {
+  color: #f04452;
+}
+.call__log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.call__them {
+  align-self: flex-start;
+  max-width: 85%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--grey100);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--grey800);
+}
+.call__replay {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: #fff;
+  font-size: 15px;
+}
+.call__me {
+  align-self: flex-end;
+  max-width: 92%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--blue-weak);
+  opacity: 0.6;
+}
+.call__me--now {
+  opacity: 1;
+  border: 2px solid var(--blue);
+}
+.call__me-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+}
+.call__me-text {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.call__me--now .call__me-text {
+  font-size: 22px;
+  font-weight: 700;
+}
+.call__result {
+  padding: 48px 0 8px;
+  text-align: center;
+}
+.call__result-emoji {
+  font-size: 64px;
+}

@@ -7,12 +7,16 @@ import { useEffect, useState } from 'react';
 export type Route =
   | { name: 'home' }
   | { name: 'script'; id: string; read: boolean }
+  | { name: 'call'; id: string }
   | { name: 'test' }
   | { name: 'result'; type: string };
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '').split('?')[0];
   const parts = path.split('/').filter(Boolean);
+  if (parts[0] === 's' && parts[1] && parts[2] === 'call') {
+    return { name: 'call', id: decodeURIComponent(parts[1]) };
+  }
   if (parts[0] === 's' && parts[1]) {
     return { name: 'script', id: decodeURIComponent(parts[1]), read: parts[2] === 'read' };
   }

@@ -10,7 +10,8 @@
     "deploy": "ait deploy",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "voices": "vite-node scripts/generate-voices.ts --"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "3.12.0",
