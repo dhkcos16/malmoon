@@ -1,10 +1,11 @@
 import manifest from '../data/voiceManifest.json';
+import { lineKey } from './callFlow';
 
 const files = manifest as Record<string, string>;
 
 /** 상대 대사의 미리 만든 mp3 경로. 아직 생성되지 않은 문장이면 null이라 글자로만 보여줘요. */
-export function voiceUrl(text: string): string | null {
-  const f = files[text];
+export function voiceUrl(voice: string, text: string): string | null {
+  const f = files[lineKey(voice, text)];
   return f ? `./voice/${f}` : null;
 }
 
@@ -19,8 +20,8 @@ export function hasVoices(): boolean {
 class VoicePlayer {
   private el: HTMLAudioElement | null = null;
 
-  play(text: string): Promise<void> {
-    const url = voiceUrl(text);
+  play(voice: string, text: string): Promise<void> {
+    const url = voiceUrl(voice, text);
     if (!url) return Promise.resolve();
     try {
       if (!this.el) this.el = new Audio();

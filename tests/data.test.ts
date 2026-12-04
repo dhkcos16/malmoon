@@ -56,24 +56,41 @@ describe('phobiaTest.json', () => {
   });
 });
 
-import { allOpponentLines, buildCallSteps } from '../src/lib/callFlow';
+import { PERSONAS, QUESTIONS_PER_CALL, allOpponentLines, buildCallSteps, callVariants } from '../src/lib/callFlow';
 
-describe('30초 모의통화', () => {
-  it('상대 대사와 내 대사가 번갈아 나오고 마무리로 끝난다', () => {
+describe('모의통화', () => {
+  it('상황마다 통화 대본이 3개 이상이고, 예상 질문 2개를 서로 다르게 고른다', () => {
     for (const s of scenarios) {
-      const steps = buildCallSteps(s, 1);
-      expect(steps.map((x) => x.who).join(',')).toBe('them,me,them,me,them,me,them,me');
-      const last = steps[steps.length - 1];
-      expect(last.who === 'me' && last.template).toBe(s.script.closing);
+      const vs = callVariants(s.id);
+      expect(vs.length, s.id).toBeGreaterThanOrEqual(3);
+      const combos = new Set(vs.map((v) => v.ask.join(',')));
+      expect(combos.size, s.id).toBe(vs.length);
+      for (const v of vs) {
+        expect(v.ask).toHaveLength(QUESTIONS_PER_CALL);
+        expect(new Set(v.ask).size).toBe(QUESTIONS_PER_CALL);
+        for (const qi of v.ask) expect(s.rebuttals[qi], `${s.id} ask ${qi}`).toBeDefined();
+        expect(Object.keys(PERSONAS)).toContain(v.voice);
+      }
+    }
+  });
+
+  it('상대·나를 번갈아 진행하고, 내 마무리 뒤 상대 끝인사로 끝난다', () => {
+    for (const s of scenarios) {
+      for (let i = 0; i < 3; i += 1) {
+        const steps = buildCallSteps(s, i);
+        expect(steps.map((x) => x.who).join(',')).toBe('them,me,them,me,them,me,them,me,them,me,them');
+        const closing = steps[steps.length - 2];
+        expect(closing.who === 'me' && closing.template).toBe(s.script.closing);
+      }
     }
   });
 
   it('상대 대사에는 빈칸이 없어 미리 음성으로 만들 수 있다', () => {
     const lines = allOpponentLines(scenarios);
-    expect(lines.length).toBeGreaterThan(80);
+    expect(lines.length).toBeGreaterThan(300);
     for (const l of lines) {
-      expect(l).not.toMatch(/\{/);
-      expect(l).not.toMatch(BANNED);
+      expect(l.text).not.toMatch(/\{/);
+      expect(l.text).not.toMatch(BANNED);
     }
   });
 });
