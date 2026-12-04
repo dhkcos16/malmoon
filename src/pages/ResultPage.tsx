@@ -75,7 +75,7 @@ export function ResultPage({ type }: { type: string }) {
         </button>
       </div>
       <div className="cta">
-        <Button size="xlarge" display="full" loading={sharing} onClick={onShare}>
+        <Button size="xlarge" display="block" loading={sharing} onClick={onShare}>
           결과 카드 공유하기
         </Button>
       </div>

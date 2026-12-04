@@ -288,11 +288,11 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
 
       <div className="cta">
         {tab === 'call' ? (
-          <Button size="xlarge" display="full" onClick={onReadMode}>
+          <Button size="xlarge" display="block" onClick={onReadMode}>
             읽기 모드로 통화하기
           </Button>
         ) : (
-          <Button size="xlarge" display="full" onClick={onCopySms}>
+          <Button size="xlarge" display="block" onClick={onCopySms}>
             문자 복사하기
           </Button>
         )}
