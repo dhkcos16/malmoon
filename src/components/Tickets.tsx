@@ -3,6 +3,7 @@ import { applyGrant, applyTestReward, loadTickets, saveTickets, seoulDay, type G
 import { load, save } from '../lib/storage';
 import { haptic, logEvent } from '../lib/toss';
 import { sfx } from '../lib/voice';
+import { Emoji } from './Emoji';
 
 interface TicketCtx {
   tickets: number;
@@ -181,7 +182,9 @@ function TicketGift({ grant, total, onClose }: { grant: Grant; total: number; on
           <>
             <div className="gift__box" aria-hidden>
               <span className="gift__box-glow" />
-              <span className="gift__box-emoji">🎁</span>
+              <span className="gift__box-emoji">
+                <Emoji char="🎁" size={104} />
+              </span>
             </div>
             <p className="gift__eyebrow">{copy.eyebrow}</p>
             <h2 id="gift-title" className="gift__title">

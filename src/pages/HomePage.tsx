@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@toss/tds-mobile';
-import { categories, getScenario, phobiaTest, searchScenarios } from '../lib/data';
+import { categories, categoryOf, getScenario, phobiaTest, searchScenarios } from '../lib/data';
 import { navigate } from '../lib/router';
 import { aiEnabled, isAiId } from '../lib/ai';
 import { useBookmarks, useRecent, useTestResult } from '../lib/useStore';
@@ -8,13 +8,14 @@ import type { ScenarioScript } from '../types';
 import { TicketIcon, useTickets } from '../components/Tickets';
 import { loadTickets } from '../lib/tickets';
 import { useToast } from '../components/Toast';
+import { Emoji } from '../components/Emoji';
 
 function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
   return (
     <li>
       <button type="button" className="row" onClick={() => navigate(`/s/${s.id}`)}>
         <span className="row__emoji" aria-hidden>
-          {s.emoji}
+          <Emoji char={s.emoji} size={30} fallback={categoryOf(s.category)?.emoji} />
         </span>
         <span className="row__body">
           <span className="row__title">
@@ -66,7 +67,7 @@ export function HomePage() {
         {pendingGifts > 0 ? (
           <button type="button" className="ticket-badge ticket-badge--gift" aria-label="도착한 무료 티켓 선물 받기" onClick={openGifts}>
             <span className="ticket-badge__gift" aria-hidden>
-              🎁
+              <Emoji char="🎁" size={18} />
             </span>
             <span>선물 받기</span>
             <span className="ticket-badge__dot" aria-hidden />
@@ -107,7 +108,7 @@ export function HomePage() {
               )}
             </span>
             <span className="onboard__emoji" aria-hidden>
-              ⚡
+              <Emoji char="⚡" size={64} />
             </span>
           </button>
           <ol className="onboard__steps" aria-label="말문트기 사용 순서">
@@ -158,7 +159,7 @@ export function HomePage() {
             className={`chip ${category === c.id ? 'chip--on' : ''}`}
             onClick={() => setCategory(category === c.id ? null : c.id)}
           >
-            <span aria-hidden>{c.emoji}</span> {c.label}
+            <Emoji char={c.emoji} size={16} className="chip__icon" /> {c.label}
           </button>
         ))}
       </div>
@@ -170,7 +171,7 @@ export function HomePage() {
           onClick={() => navigate(myType ? `/result/${myType.id}` : '/test')}
         >
           <span className="test-card__emoji" aria-hidden>
-            {myType ? myType.emoji : '⚡'}
+            <Emoji char={myType ? myType.emoji : '⚡'} size={40} />
           </span>
           <span className="test-card__body">
             <span className="test-card__title">{myType ? `내 유형: ${myType.name}` : '내 통화 전투력 알아보기'}</span>
@@ -185,7 +186,7 @@ export function HomePage() {
       {showShortcuts && aiEnabled() && (
         <button type="button" className="test-card test-card--ai" onClick={() => navigate('/ai')}>
           <span className="test-card__emoji" aria-hidden>
-            ✍️
+            <Emoji char="✍️" size={40} />
           </span>
           <span className="test-card__body">
             <span className="test-card__title">내 상황 직접 적기</span>
