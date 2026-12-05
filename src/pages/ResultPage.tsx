@@ -5,6 +5,7 @@ import { navigate } from '../lib/router';
 import { isTypeId } from '../lib/test';
 import { buildShareDeepLink, logEvent, savePng, shareMessage } from '../lib/toss';
 import { drawResultCard } from '../lib/card';
+import { emojiUrl } from '../components/Emoji';
 import { useToast } from '../components/Toast';
 
 export function ResultPage({ type }: { type: string }) {
@@ -16,7 +17,20 @@ export function ResultPage({ type }: { type: string }) {
 
   useEffect(() => {
     if (!result || !canvasRef.current) return;
-    setPng(drawResultCard(canvasRef.current, result));
+    const canvas = canvasRef.current;
+    setPng(drawResultCard(canvas, result));
+    // 3D 아이콘이 불러와지면 카드를 다시 그려요. 실패하면 이모지 글자 카드 그대로예요.
+    const url = emojiUrl(result.emoji, true);
+    if (!url) return;
+    let alive = true;
+    const img = new Image();
+    img.onload = () => {
+      if (alive) setPng(drawResultCard(canvas, result, img));
+    };
+    img.src = url;
+    return () => {
+      alive = false;
+    };
   }, [result]);
 
   if (!result) {

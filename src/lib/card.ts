@@ -32,7 +32,8 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
 }
 
 /** 결과 유형 카드를 Canvas로 그려 PNG data URL을 돌려줘요. */
-export function drawResultCard(canvas: HTMLCanvasElement, type: ResultType): string {
+/** icon을 주면 이모지 글자 대신 3D 아이콘 이미지를 그려요. */
+export function drawResultCard(canvas: HTMLCanvasElement, type: ResultType, icon?: HTMLImageElement): string {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -69,8 +70,13 @@ export function drawResultCard(canvas: HTMLCanvasElement, type: ResultType): str
   ctx.font = `600 40px ${FONT}`;
   ctx.fillText('나의 통화 전투력 유형', W / 2, cy + 120);
 
-  ctx.font = `220px ${FONT}`;
-  ctx.fillText(type.emoji, W / 2, cy + 400);
+  if (icon) {
+    const s = 250;
+    ctx.drawImage(icon, W / 2 - s / 2, cy + 168, s, s);
+  } else {
+    ctx.font = `220px ${FONT}`;
+    ctx.fillText(type.emoji, W / 2, cy + 400);
+  }
 
   ctx.fillStyle = '#191F28';
   ctx.font = `800 92px ${FONT}`;

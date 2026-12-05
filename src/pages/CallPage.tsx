@@ -8,6 +8,7 @@ import { logEvent, haptic } from '../lib/toss';
 import { useFills, useUnlocked } from '../lib/useStore';
 import { sfx, voicePlayer, voiceUrl } from '../lib/voice';
 import { ScriptText } from '../components/ScriptText';
+import { Emoji } from '../components/Emoji';
 
 type Phase = 'ready' | 'calling' | 'hangup' | 'done';
 
@@ -179,7 +180,7 @@ export function CallPage({ id }: { id: string }) {
             </div>
           )}
           <span className="call__result-emoji" aria-hidden>
-            {result.success ? '🎉' : '⏰'}
+            <Emoji char={result.success ? '🎉' : '⏰'} size={80} />
           </span>
           <h1 className="call__title">{result.success ? `${result.seconds}초 만에 통화 성공!` : '시간이 다 됐어요'}</h1>
           <p className="card__desc">
