@@ -20,6 +20,8 @@ import { navigate } from '../lib/router';
 import { RewardedAd, logEvent } from '../lib/toss';
 import { useToast } from '../components/Toast';
 import { useTickets } from '../components/Tickets';
+import { Emoji } from '../components/Emoji';
+import { categoryOf } from '../lib/data';
 
 const EXAMPLES = [
   '헬스장 회원권을 3개월 남기고 환불받고 싶어요',
@@ -170,7 +172,7 @@ export function AiPage({ initial }: { initial: string }) {
               <li key={s.id} className="ai-row">
                 <button type="button" className="row" onClick={() => navigate(`/s/${s.id}`)}>
                   <span className="row__emoji" aria-hidden>
-                    {s.emoji}
+                    <Emoji char={s.emoji} size={30} fallback={categoryOf(s.category)?.emoji} />
                   </span>
                   <span className="row__body">
                     <span className="row__title">{s.title}</span>

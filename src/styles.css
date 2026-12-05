@@ -1631,3 +1631,37 @@ p {
     animation: none;
   }
 }
+
+/* ---------- 3D 이모지 아이콘(Fluent Emoji 3D) ---------- */
+.emoji-icon {
+  display: inline-block;
+  vertical-align: middle;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.row__emoji .emoji-icon,
+.test-card__emoji .emoji-icon,
+.script-head__emoji .emoji-icon,
+.onboard__emoji .emoji-icon,
+.call__result-emoji .emoji-icon {
+  display: block;
+}
+.test-card__emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chip__icon {
+  margin: -2px 2px 0 0;
+}
+.ticket-badge__gift .emoji-icon {
+  margin-top: -2px;
+}
+.gift__box-emoji {
+  display: grid;
+  place-items: center;
+  height: 120px;
+}

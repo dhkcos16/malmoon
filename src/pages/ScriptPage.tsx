@@ -11,6 +11,7 @@ import { useBookmarks, useFills, useRecent, useUnlocked } from '../lib/useStore'
 import { ScriptText } from '../components/ScriptText';
 import { useToast } from '../components/Toast';
 import { TicketIcon, useTickets } from '../components/Tickets';
+import { Emoji } from '../components/Emoji';
 
 type Tab = 'call' | 'sms';
 type SmsTone = 'polite' | 'short';
@@ -160,7 +161,7 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
     <main className="page page--with-cta">
       <header className="script-head">
         <span className="script-head__emoji" aria-hidden>
-          {scenario.emoji}
+          <Emoji char={scenario.emoji} size={34} fallback={categoryOf(scenario.category)?.emoji} />
         </span>
         <div className="script-head__body">
           <p className="script-head__cat">
