@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@toss/tds-mobile';
 import { getScenario } from '../lib/data';
 import { CALL_SECONDS, QUESTIONS_PER_CALL, buildCallSteps, callVariants, type CallStep } from '../lib/callFlow';
@@ -22,7 +22,9 @@ export function CallPage({ id }: { id: string }) {
   const [remaining, setRemaining] = useState(CALL_SECONDS);
   const [result, setResult] = useState<{ success: boolean; seconds: number } | null>(null);
   const startedAt = useRef(0);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLUListElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const [ctaHeight, setCtaHeight] = useState(0);
 
   const labels = useMemo(
     () => Object.fromEntries((scenario?.blanks ?? []).map((b) => [b.key, b.label])),
@@ -68,9 +70,41 @@ export function CallPage({ id }: { id: string }) {
     if (result?.success) sfx.success();
   }, [phase, result]);
 
+  // 하단 고정 '말했어요' 버튼(안전 영역 포함)의 실제 높이를 재서, 그만큼 대화 아래 여백을 둬요.
+  useLayoutEffect(() => {
+    const el = ctaRef.current;
+    if (!el) return;
+    const measure = () => setCtaHeight(el.getBoundingClientRect().height);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [phase]);
+
+  // 새 대사·차례 카드가 붙으면 페이지 맨 아래(여백 포함)까지 내려요.
+  // 렌더 직후 한 번, 글꼴·아이콘이 늦게 그려져 높이가 바뀌면 다시 한 번 맞춰요.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [stepIdx, phase]);
+    if (phase !== 'calling' && phase !== 'hangup') return;
+    const toEnd = (behavior: ScrollBehavior) =>
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior });
+    const raf = window.requestAnimationFrame(() => toEnd('smooth'));
+    const settle = window.setTimeout(() => toEnd('smooth'), 450);
+    const log = logRef.current;
+    let lastHeight = log?.offsetHeight ?? 0;
+    const ro = new ResizeObserver(() => {
+      const h = log?.offsetHeight ?? 0;
+      if (h > lastHeight) toEnd('auto');
+      lastHeight = h;
+    });
+    if (log) ro.observe(log);
+    const stopFollow = window.setTimeout(() => ro.disconnect(), 1500);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(settle);
+      window.clearTimeout(stopFollow);
+      ro.disconnect();
+    };
+  }, [stepIdx, phase, ctaHeight]);
 
   // AI로 만든 대본처럼 모의통화 음성이 없는 대본은 열지 않아요.
   if (!scenario || !unlocked.includes(scenario.id) || variantCount === 0) {
@@ -203,11 +237,14 @@ export function CallPage({ id }: { id: string }) {
 
   const shown = steps.slice(0, stepIdx + 1);
   return (
-    <main className="page page--with-cta page--call">
+    <main
+      className="page page--with-cta page--call"
+      style={ctaHeight ? { paddingBottom: ctaHeight + 24 } : undefined}
+    >
       <div className={`call__timer ${remaining <= 10 ? 'call__timer--hurry' : ''}`} aria-live="off">
         {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
       </div>
-      <ul className="call__log">
+      <ul className="call__log" ref={logRef}>
         {shown.map((s, i) =>
           s.who === 'them' ? (
             <li key={i} className="call__them">
@@ -233,8 +270,7 @@ export function CallPage({ id }: { id: string }) {
           ),
         )}
       </ul>
-      <div ref={bottomRef} />
-      <div className="cta">
+      <div className="cta" ref={ctaRef}>
         <Button size="xlarge" display="block" onClick={onSaid} disabled={phase !== 'calling'}>
           {phase === 'hangup' ? '통화를 마치는 중…' : '말했어요'}
         </Button>
