@@ -9,13 +9,13 @@ describe('seoulDay', () => {
 });
 
 describe('applyGrant', () => {
-  it('처음에는 3장을 주고, 같은 날 다시 들어오면 주지 않는다', () => {
+  it('처음에는 1장을 주고, 같은 날 다시 들어오면 주지 않는다', () => {
     const first = applyGrant({ count: 0, lastGrant: '', testRewarded: false }, '2026-12-04');
-    expect(first.grant).toEqual({ kind: 'welcome', amount: 3 });
-    expect(first.state).toEqual({ count: 3, lastGrant: '2026-12-04', testRewarded: false });
+    expect(first.grant).toEqual({ kind: 'welcome', amount: 1 });
+    expect(first.state).toEqual({ count: 1, lastGrant: '2026-12-04', testRewarded: false });
     const again = applyGrant(first.state, '2026-12-04');
     expect(again.grant).toBeNull();
-    expect(again.state.count).toBe(3);
+    expect(again.state.count).toBe(1);
   });
 
   it('날짜가 바뀌면 1장을 더 주고 남은 티켓은 그대로 둔다', () => {
