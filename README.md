@@ -20,6 +20,15 @@
 - 기기(localStorage `malmoon:tickets`)에만 저장해요. 로그인이 없어서 앱 데이터를 지우면 처음 1장을 다시 받아요
 - 지표 이벤트: `ticket_grant`(kind: welcome/daily/test), `rehearsal_unlock`의 `via: ticket`, `ai_generate`의 `via: ticket`
 
+## 매일 상황 열기
+
+- 처음엔 쉬운 상황 5개(카테고리별 1개)만 열려 있고, 날짜(한국 시간)가 바뀐 뒤 처음 들어올 때마다 1개씩 열려요. 며칠 쉬어도 하루 1개만 열려요
+- 잠긴 상황은 '광고 보고 지금 열기'로 바로 열 수 있어요(광고를 못 띄우면 무료로 열림). 광고로 연 상황은 출석 순서에서 건너뛰어요
+- 이 기능 전부터 쓰던 사용자는 최근 본·저장한·예상 질문을 연 상황을 그대로 열어 둬요
+- 팝업 없이 홈의 '오늘 새로 열린 상황'/'내일 새 상황이 열려요' 카드와 진행 막대(열린 상황 N/30)로만 알려요
+- 순서는 `src/lib/situations.ts`의 `STARTER_IDS`, `DAILY_ORDER`. AI 맞춤 대본은 잠그지 않아요
+- 기기(localStorage `malmoon:situations`)에만 저장. 지표 이벤트: `situation_unlock`(via: daily/rewarded/free), `situation_locked_view`
+
 ## AI 맞춤 대본 (Phase 2)
 
 - 홈의 '내 상황 직접 적기' 또는 검색 결과가 없을 때 'AI로 대본 만들기' → 상황 입력 → 보상형 광고 → AI 대본

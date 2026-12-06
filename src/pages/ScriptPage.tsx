@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@toss/tds-mobile';
 import { categoryOf, getScenario } from '../lib/data';
-import { navigate } from '../lib/router';
+import { goBack, navigate } from '../lib/router';
 import { callVariants } from '../lib/callFlow';
 import type { AiScenario } from '../lib/ai';
 import { fillTemplate, segmentTemplate } from '../lib/template';
@@ -12,6 +12,7 @@ import { ScriptText } from '../components/ScriptText';
 import { useToast } from '../components/Toast';
 import { TicketIcon, useTickets } from '../components/Tickets';
 import { Emoji } from '../components/Emoji';
+import { useSituations } from '../components/Situations';
 
 type Tab = 'call' | 'sms';
 type SmsTone = 'polite' | 'short';
@@ -26,6 +27,8 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
   const { pushRecent } = useRecent();
   const { unlocked, unlock } = useUnlocked();
   const { tickets, spendTicket } = useTickets();
+  const situations = useSituations();
+  const isOpen = scenario ? situations.isOpen(scenario.id) : true;
   const [tab, setTab] = useState<Tab>('call');
   const [tone, setTone] = useState<SmsTone>('polite');
   const [unlocking, setUnlocking] = useState(false);
@@ -36,9 +39,13 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
 
   useEffect(() => {
     if (!scenario) return;
+    if (!isOpen) {
+      logEvent('situation_locked_view', { scenario_id: scenario.id, is_next: scenario.id === situations.nextId });
+      return;
+    }
     pushRecent(scenario.id);
     logEvent('scenario_open', { scenario_id: scenario.id, category: scenario.category });
-  }, [scenario?.id]);
+  }, [scenario?.id, isOpen]);
 
   // 보상형 광고는 화면 진입 시 미리 불러와요.
   useEffect(() => {
@@ -65,6 +72,81 @@ export function ScriptPage({ id, read }: { id: string; read: boolean }) {
   }
 
   const lines = [scenario.script.greeting, scenario.script.purpose, scenario.script.closing];
+
+  /* ---------- 잠긴 상황: 매일 하나씩 열리고, 광고로 바로 열 수 있어요 ---------- */
+  if (!isOpen) {
+    const isNext = scenario.id === situations.nextId;
+    const onOpenNow = async () => {
+      if (unlocking) return;
+      setUnlocking(true);
+      const result = (await adRef.current?.show()) ?? 'free';
+      setUnlocking(false);
+      if (result === 'skipped') {
+        toast('광고를 끝까지 보면 상황이 열려요');
+        return;
+      }
+      situations.open(scenario.id, result);
+      haptic('success');
+      window.scrollTo({ top: 0 });
+      toast(result === 'free' ? '이번엔 광고 없이 열어 드렸어요' : '새 상황이 열렸어요');
+    };
+    return (
+      <main className="page">
+        <header className="script-head">
+          <span className="script-head__emoji" aria-hidden>
+            <Emoji char={scenario.emoji} size={34} fallback={categoryOf(scenario.category)?.emoji} />
+          </span>
+          <div className="script-head__body">
+            <p className="script-head__cat">{categoryOf(scenario.category)?.label}</p>
+            <h1 className="script-head__title">{scenario.title}</h1>
+          </div>
+        </header>
+        <p className="locked__situation">{scenario.situation}</p>
+
+        <ol className="lines lines--locked" aria-hidden>
+          {lines.slice(0, 2).map((l, i) => (
+            <li key={i} className="line">
+              <span className="line__num">{i + 1}</span>
+              <div className="line__body">
+                <span className="line__label">{LINE_LABELS[i]}</span>
+                <p className="line__text">{fillTemplate(l, {}, labels)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <section className="card locked">
+          <span className="locked__icon" aria-hidden>
+            <Emoji char="🔒" size={64} />
+          </span>
+          <h2 className="locked__title">{isNext ? '내일 열리는 상황이에요' : '아직 잠긴 상황이에요'}</h2>
+          <p className="locked__desc">
+            {isNext ? '내일 다시 들어오면 자동으로 열려요.' : '매일 들어올 때마다 상황이 하나씩 열려요.'}
+            <br />
+            기다리기 싫다면 지금 바로 열 수 있어요.
+          </p>
+          <button
+            type="button"
+            className={`ad-cta ${unlocking ? 'ad-cta--loading' : ''}`}
+            onClick={onOpenNow}
+            disabled={unlocking}
+            aria-busy={unlocking}
+          >
+            <span className="ad-cta__icon" aria-hidden>
+              <svg viewBox="0 0 24 24" width="12" height="12">
+                <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="ad-cta__label">{unlocking ? '광고 불러오는 중…' : '광고 보고 지금 열기'}</span>
+            <span className="ad-cta__shine" aria-hidden />
+          </button>
+          <button type="button" className="text-btn locked__back" onClick={() => (window.history.length > 1 ? goBack() : navigate('/', { replace: true }))}>
+            열린 상황 보러 가기
+          </button>
+        </section>
+      </main>
+    );
+  }
   const isUnlocked = unlocked.includes(scenario.id);
   const aiInput = 'ai' in scenario ? (scenario as AiScenario).input : null;
   // 모의통화 음성은 정적 대본 30종에만 있어요(AI 대본은 대본·예상 질문만).
