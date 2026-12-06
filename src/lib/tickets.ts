@@ -1,13 +1,13 @@
 /**
  * 무료 티켓. 광고 없이 예상 질문·모의통화(그리고 AI 맞춤 대본)를 열 때 1장씩 써요.
- * - 처음 실행하면 3장
+ * - 처음 실행하면 1장
  * - 그 뒤로 날짜(한국 시간)가 바뀐 뒤 처음 들어올 때마다 1장
  * - 통화 전투력 테스트를 처음 끝내면 1장(다시 해도 한 번만)
  * 로그인이 없어서 기기(localStorage)에만 저장해요. 앱을 지우면 처음부터 다시 받아요.
  */
 import { load, save } from './storage';
 
-export const WELCOME_TICKETS = 3;
+export const WELCOME_TICKETS = 1;
 export const DAILY_TICKETS = 1;
 export const TEST_TICKETS = 1;
 
@@ -31,7 +31,7 @@ export function seoulDay(now: number = Date.now()): string {
   return new Date(now + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-/** 오늘 받을 티켓이 있으면 지급한 상태와 지급 내역을 돌려줘요. 첫날은 3장만 받아요(출석 1장은 다음 날부터). */
+/** 오늘 받을 티켓이 있으면 지급한 상태와 지급 내역을 돌려줘요. 첫날은 환영 티켓 1장만 받아요(출석 1장은 다음 날부터). */
 export function applyGrant(state: TicketState, today: string): { state: TicketState; grant: Grant | null } {
   if (!state.lastGrant) {
     return { state: { ...state, count: state.count + WELCOME_TICKETS, lastGrant: today }, grant: { kind: 'welcome', amount: WELCOME_TICKETS } };
