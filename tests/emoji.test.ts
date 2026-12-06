@@ -8,7 +8,7 @@ describe('3D 이모지 아이콘', () => {
       ...scenarios.map((s) => s.emoji),
       ...categories.map((c) => c.emoji),
       ...Object.values(phobiaTest.types).map((t) => t.emoji),
-      '⚡', '✍️', '🎁', '🎉', '⏰',
+      '⚡', '✍️', '🎁', '🎉', '⏰', '🔒', '✨',
     ];
     const missing = all.filter((e) => !emojiUrl(e));
     expect(missing).toEqual([]);

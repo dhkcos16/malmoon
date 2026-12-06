@@ -28,7 +28,9 @@ export type MetricEvent =
   | 'ai_open'
   | 'ai_generate'
   | 'ai_fail'
-  | 'ticket_grant';
+  | 'ticket_grant'
+  | 'situation_unlock'
+  | 'situation_locked_view';
 
 export function logEvent(name: MetricEvent, params: Record<string, string | number | boolean> = {}) {
   try {

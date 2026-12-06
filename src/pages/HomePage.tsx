@@ -9,13 +9,25 @@ import { TicketIcon, useTickets } from '../components/Tickets';
 import { loadTickets } from '../lib/tickets';
 import { useToast } from '../components/Toast';
 import { Emoji } from '../components/Emoji';
+import { useSituations } from '../components/Situations';
+import { TOTAL_SITUATIONS } from '../lib/situations';
 
-function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
+function ScenarioRow({ s, saved, locked = false, next = false }: { s: ScenarioScript; saved: boolean; locked?: boolean; next?: boolean }) {
   return (
     <li>
-      <button type="button" className="row" onClick={() => navigate(`/s/${s.id}`)}>
+      <button
+        type="button"
+        className={`row ${locked ? 'row--locked' : ''}`}
+        onClick={() => navigate(`/s/${s.id}`)}
+        aria-label={locked ? `${s.title}, 잠긴 상황` : undefined}
+      >
         <span className="row__emoji" aria-hidden>
           <Emoji char={s.emoji} size={30} fallback={categoryOf(s.category)?.emoji} />
+          {locked && (
+            <span className="row__lock">
+              <Emoji char="🔒" size={18} />
+            </span>
+          )}
         </span>
         <span className="row__body">
           <span className="row__title">
@@ -27,7 +39,13 @@ function ScenarioRow({ s, saved }: { s: ScenarioScript; saved: boolean }) {
               </span>
             )}
           </span>
-          <span className="row__sub">{s.situation}</span>
+          {locked ? (
+            <span className={`row__sub row__sub--locked ${next ? 'row__sub--next' : ''}`}>
+              {next ? '내일 출석하면 열려요' : '광고 보고 바로 열 수 있어요'}
+            </span>
+          ) : (
+            <span className="row__sub">{s.situation}</span>
+          )}
         </span>
         <span className="row__chevron" aria-hidden>
           ›
@@ -47,8 +65,16 @@ export function HomePage() {
   const [testResult] = useTestResult();
   const { tickets, pendingGifts, openGifts } = useTickets();
   const toast = useToast();
+  const situations = useSituations();
 
-  const list = useMemo(() => searchScenarios(query, category), [query, category]);
+  // 열린 상황을 먼저, 잠긴 상황은 아래에(다음 출석 차례를 맨 위에) 보여 줘요.
+  const list = useMemo(() => {
+    const found = searchScenarios(query, category);
+    const rank = (id: string) => (situations.isOpen(id) ? 0 : id === situations.nextId ? 1 : 2);
+    return [...found].sort((a, b) => rank(a.id) - rank(b.id));
+  }, [query, category, situations.isOpen, situations.nextId]);
+  const todayScenario = situations.todayId ? getScenario(situations.todayId) : undefined;
+  const nextScenario = situations.nextId ? getScenario(situations.nextId) : undefined;
   const showShortcuts = !query && !category;
   const savedList = bookmarks.map(getScenario).filter((s): s is ScenarioScript => !!s);
   const recentList = recent
@@ -183,6 +209,54 @@ export function HomePage() {
         </button>
       )}
 
+      {showShortcuts && (todayScenario || nextScenario) && (
+        <section className="daily" aria-labelledby="daily-title">
+          {todayScenario ? (
+            <button type="button" className="daily__card daily__card--new" onClick={() => navigate(`/s/${todayScenario.id}`)}>
+              <span className="daily__icon" aria-hidden>
+                <Emoji char={todayScenario.emoji} size={40} fallback={categoryOf(todayScenario.category)?.emoji} />
+                <span className="daily__spark">
+                  <Emoji char="✨" size={20} />
+                </span>
+              </span>
+              <span className="daily__body">
+                <span className="daily__eyebrow">오늘 새로 열린 상황</span>
+                <span id="daily-title" className="daily__title">
+                  {todayScenario.title}
+                </span>
+              </span>
+              <span className="row__chevron" aria-hidden>
+                ›
+              </span>
+            </button>
+          ) : (
+            nextScenario && (
+              <div className="daily__card">
+                <span className="daily__icon daily__icon--locked" aria-hidden>
+                  <Emoji char="🔒" size={36} />
+                </span>
+                <span className="daily__body">
+                  <span className="daily__eyebrow">내일 새 상황이 열려요</span>
+                  <span id="daily-title" className="daily__title">
+                    {nextScenario.title}
+                  </span>
+                </span>
+              </div>
+            )
+          )}
+          <div className="daily__progress">
+            <span className="daily__bar" aria-hidden>
+              <span className="daily__fill" style={{ width: `${(situations.openedCount / TOTAL_SITUATIONS) * 100}%` }} />
+            </span>
+            <span className="daily__count">
+              열린 상황 <b>{situations.openedCount}</b>/{TOTAL_SITUATIONS}
+            </span>
+          </div>
+          {todayScenario && nextScenario && <p className="daily__hint">내일 열릴 상황: {nextScenario.title}</p>}
+          {!todayScenario && <p className="daily__hint">매일 들어오면 상황이 하나씩 열려요 · 기다리기 싫으면 광고로 바로 열기</p>}
+        </section>
+      )}
+
       {showShortcuts && aiEnabled() && (
         <button type="button" className="test-card test-card--ai" onClick={() => navigate('/ai')}>
           <span className="test-card__emoji" aria-hidden>
@@ -203,7 +277,7 @@ export function HomePage() {
           <h2 className="section__title">저장한 대본</h2>
           <ul className="list">
             {savedList.map((s) => (
-              <ScenarioRow key={s.id} s={s} saved />
+              <ScenarioRow key={s.id} s={s} saved locked={!situations.isOpen(s.id)} />
             ))}
           </ul>
         </section>
@@ -214,7 +288,7 @@ export function HomePage() {
           <h2 className="section__title">최근 본 대본</h2>
           <ul className="list">
             {recentList.map((s) => (
-              <ScenarioRow key={s.id} s={s} saved={false} />
+              <ScenarioRow key={s.id} s={s} saved={false} locked={!situations.isOpen(s.id)} />
             ))}
           </ul>
         </section>
@@ -241,7 +315,13 @@ export function HomePage() {
         ) : (
           <ul className="list">
             {list.map((s) => (
-              <ScenarioRow key={s.id} s={s} saved={bookmarks.includes(s.id)} />
+              <ScenarioRow
+                key={s.id}
+                s={s}
+                saved={bookmarks.includes(s.id)}
+                locked={!situations.isOpen(s.id)}
+                next={s.id === situations.nextId}
+              />
             ))}
           </ul>
         )}
